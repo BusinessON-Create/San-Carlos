@@ -1,0 +1,3017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Catálogo Digital — Plantilla</title>
+<meta name="description" content="Catálogo digital con pedidos directos por WhatsApp" />
+
+<!-- ===== PWA: Manifest e íconos ===== -->
+<link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
+<meta name="theme-color" id="pwa-theme-color" content="#059669" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
+
+<!-- ===== PWA: soporte iOS (Safari no lee el manifest para estas cosas) ===== -->
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" id="pwa-ios-status-bar" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" id="pwa-ios-title" content="Catálogo" />
+<meta name="mobile-web-app-capable" content="yes" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Bebas+Neue&family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600&family=Josefin+Sans:wght@400;600&family=Karla:wght@400;600&family=Lato:wght@400;600;700&family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Open+Sans:wght@400;600;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@700;800&family=Poppins:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Roboto:wght@400;500;700&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* =========================================================
+     TOKENS DE DISEÑO
+     Paleta base (editable desde el panel): verde negocio + tinta cálida.
+     Tipografía: la misma system-ui original (nativa del dispositivo, sin
+     cargar fuentes externas — carga más rápido y se ve consistente).
+     Firma visual: "boleto de pedido" — el precio se recorta como un stub
+     de ticket, y el pie de cada tarjeta usa un borde punteado, evocando
+     el recibo que el cliente recibirá por WhatsApp.
+     ========================================================= */
+  :root {
+    --color-primary: #059669;
+    --color-secondary: #065f46;
+    --color-bg: #f7f6f2;
+    --color-card: #ffffff;
+    --color-text: #1c1f1d;
+    --color-muted: #6b7280;
+    --color-border: #e4e2da;
+    --color-footer: #14231d;
+    --radius: 14px;
+    --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; width: 100%; }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+  }
+  img { max-width: 100%; display: block; }
+  button, input, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+  /* =========================================================
+     ENCABEZADO
+     ========================================================= */
+  header {
+    background: linear-gradient(155deg, var(--color-secondary), var(--color-primary));
+    color: #fff;
+    padding: 3rem 1.25rem 2.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    position: relative;
+  }
+  .header-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.16);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    pointer-events: none;
+    max-width: 90%;
+    word-break: break-word;
+    text-align: center;
+  }
+  .brand-logo {
+    max-height: 84px;
+    max-width: 210px;
+    object-fit: contain;
+    display: none;
+    margin-bottom: 0.3rem;
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: -0.01em;
+    pointer-events: none;
+  }
+  header p.slogan {
+    font-size: 1rem;
+    opacity: 0.92;
+    pointer-events: none;
+    max-width: 520px;
+  }
+
+  /* =========================================================
+     LAYOUT GENERAL
+     ========================================================= */
+  .container { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem; }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  @media (min-width: 640px) {
+    .controls { flex-direction: row; justify-content: space-between; align-items: center; }
+  }
+
+  .search-input, .admin-input, .admin-select, textarea.admin-input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-size: 0.96rem;
+    outline: none;
+    background: #fff;
+    color: var(--color-text);
+    transition: border-color 0.2s;
+  }
+  .search-input:focus, .admin-input:focus, .admin-select:focus { border-color: var(--color-primary); }
+
+  .categories { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; }
+  .btn-category {
+    background: #eceae2;
+    color: var(--color-text);
+    border: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-category.active, .btn-category:hover { background-color: var(--color-primary); color: white; }
+
+  /* =========================================================
+     GRILLA DE PRODUCTOS — firma "boleto"
+     ========================================================= */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background-color: var(--color-card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 14px 24px -8px rgba(0,0,0,0.15); }
+  .card-img { width: 100%; height: 200px; object-fit: cover; background-color: #f1f0ea; }
+  .card-body { padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; flex-grow: 1; }
+  .card-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .card-desc { font-size: 0.875rem; color: var(--color-muted); margin-bottom: 0.9rem; flex-grow: 1; line-height: 1.45; }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 2px dashed var(--color-border);
+  }
+  .price {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    background: color-mix(in srgb, var(--color-primary) 12%, white);
+    padding: 0.4rem 1rem 0.4rem 0.75rem;
+    border-radius: 8px 4px 4px 8px;
+    -webkit-mask-image: radial-gradient(circle 5px at calc(100% - 9px) 50%, transparent 5px, black 5.5px);
+            mask-image: radial-gradient(circle 5px at calc(100% - 9px) 50%, transparent 5px, black 5.5px);
+  }
+  .btn-ws {
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background-color 0.2s;
+    white-space: nowrap;
+  }
+  .btn-ws:hover { background-color: var(--color-secondary); }
+
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    color: var(--color-muted);
+    padding: 3rem 1rem;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+  }
+  .empty-state strong { display: block; font-family: var(--font-display); font-size: 1.1rem; color: var(--color-text); margin-bottom: 0.3rem; }
+
+  /* =========================================================
+     PIE DE PÁGINA (negocio, contacto, redes)
+     ========================================================= */
+  footer.shop-footer {
+    background: var(--color-footer);
+    color: #e9ede9;
+    margin-top: 3rem;
+    padding: 2.5rem 1.25rem 1.5rem;
+    border-top: 4px solid var(--color-primary);
+  }
+  .footer-grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  @media (min-width: 720px) {
+    .footer-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .footer-col h4 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+    color: #ffffff;
+  }
+  .footer-col p, .footer-col a {
+    font-size: 0.88rem;
+    color: #c7d2ca;
+    line-height: 1.6;
+    text-decoration: none;
+    display: block;
+    word-break: break-word;
+  }
+  .footer-col a:hover { color: #ffffff; }
+  .footer-row { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.5rem; }
+  .footer-row .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--color-primary); margin-top: 0.5rem; flex-shrink: 0;
+  }
+  .social-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.08);
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+  .social-pill:hover { background: rgba(255,255,255,0.16); }
+  .footer-bottom {
+    max-width: 1120px;
+    margin: 1.75rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 0.78rem;
+    color: #92a398;
+    text-align: center;
+  }
+
+  /* =========================================================
+     PANEL DE ADMINISTRACIÓN
+     ========================================================= */
+  .admin-section {
+    display: none;
+    margin-top: 3rem;
+    background: white;
+    border: 2px dashed #cbd5e1;
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+  }
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .admin-title { font-family: var(--font-display); font-size: 1.35rem; }
+  .btn-close-admin { background: #ef4444; color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .admin-grid { display: grid; grid-template-columns: 1fr; gap: 1.75rem; }
+  @media (min-width: 860px) { .admin-grid { grid-template-columns: 1fr 1fr; } }
+  .admin-box {
+    display: flex; flex-direction: column; gap: 1rem;
+    background: #f8fafc; padding: 1.25rem; border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+  }
+  .admin-box h3 { font-size: 1.05rem; color: var(--color-secondary); font-weight: 700; }
+  .admin-box .box-hint { font-size: 0.78rem; color: var(--color-muted); margin-top: -0.5rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--color-muted); }
+  .form-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .form-row .form-group { flex: 1 1 140px; min-width: 0; }
+
+  .color-pickers { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .color-picker-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+  .color-picker-item input[type="color"] { border: none; width: 42px; height: 42px; cursor: pointer; border-radius: 8px; padding: 0; background: none; }
+
+  /* =========================================================
+     PALETAS DE COLOR AUTOMÁTICAS
+     ========================================================= */
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0.5rem;
+  }
+  .palette-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.5rem 0.3rem;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+    font-family: inherit;
+  }
+  .palette-chip:hover { background: #eef1ee; }
+  .palette-chip.active { border-color: var(--color-primary); background: #fff; }
+  .palette-swatch {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--color-border), 0 2px 5px rgba(0,0,0,0.12);
+  }
+  .palette-label {
+    font-size: 0.62rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  /* =========================================================
+     TIPOGRAFÍAS DE MARCA
+     ========================================================= */
+  .font-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 0.5rem;
+  }
+  .font-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.6rem 0.4rem;
+    border-radius: 10px;
+    border: 2px solid var(--color-border);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .font-chip:hover { border-color: var(--color-primary); }
+  .font-chip.active { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, white); }
+  .font-chip-preview {
+    font-size: 1.3rem;
+    color: var(--color-text);
+    line-height: 1;
+  }
+  .font-chip-label {
+    font-size: 0.62rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .btn-submit {
+    background-color: var(--color-secondary);
+    color: white; border: none; padding: 0.75rem 1.1rem;
+    border-radius: 10px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn-submit:hover { opacity: 0.9; }
+  .btn-secondary-action {
+    background: #e2e8f0; color: var(--color-text); border: none;
+    padding: 0.75rem 1.1rem; border-radius: 10px; font-weight: 600; cursor: pointer;
+  }
+  .btn-danger-outline {
+    background: #fff; color: #dc2626; border: 1px solid #fca5a5;
+    padding: 0.75rem 1.1rem; border-radius: 10px; font-weight: 600; cursor: pointer;
+  }
+
+  .admin-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+  .admin-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: white; padding: 0.6rem 0.8rem; border-radius: 8px;
+    border: 1px solid var(--color-border); font-size: 0.88rem; gap: 0.5rem;
+  }
+  .admin-item > div:first-child { min-width: 0; word-break: break-word; }
+  .admin-item-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
+  .btn-action { border: none; padding: 0.32rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+  .btn-edit { background: #3b82f6; color: white; }
+  .btn-delete { background: #ef4444; color: white; }
+
+  .pin-lock-note {
+    font-size: 0.78rem; color: var(--color-muted); background: #fff8e1;
+    border: 1px solid #fde68a; border-radius: 8px; padding: 0.6rem 0.8rem;
+  }
+
+  /* =========================================================
+     MODAL GENÉRICO (reemplaza confirm/prompt/alert nativos)
+     ========================================================= */
+  .app-modal-overlay, .pin-modal-overlay {
+    position: fixed; inset: 0; background: rgba(10, 15, 12, 0.55);
+    display: none; justify-content: center; align-items: center;
+    z-index: 9999; padding: 1rem;
+  }
+  .app-modal-card, .pin-modal-card {
+    background: white; padding: 1.6rem; border-radius: var(--radius);
+    max-width: 340px; width: 100%; text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  .app-modal-card h3, .pin-modal-card h3 { font-family: var(--font-display); margin-bottom: 0.5rem; color: var(--color-text); }
+  .app-modal-card p, .pin-modal-card p { font-size: 0.86rem; color: var(--color-muted); margin-bottom: 1rem; line-height: 1.5; }
+  .pin-input, #app-modal-input {
+    width: 100%; padding: 0.75rem; text-align: center; font-size: 1.1rem;
+    letter-spacing: 2px; border: 2px solid var(--color-border); border-radius: 8px;
+    margin-bottom: 1rem; outline: none;
+  }
+  .pin-input:focus, #app-modal-input:focus { border-color: var(--color-primary); }
+  .app-modal-buttons, .pin-modal-buttons { display: flex; gap: 0.5rem; }
+  .btn-pin { flex: 1; padding: 0.65rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn-pin-submit { background: var(--color-primary); color: white; }
+  .btn-pin-cancel { background: #e2e8f0; color: var(--color-text); }
+
+  /* =========================================================
+     TOASTS
+     ========================================================= */
+  .toast-container {
+    position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
+    z-index: 10000; display: flex; flex-direction: column; gap: 0.5rem;
+    align-items: center; width: 100%; padding: 0 1rem; pointer-events: none;
+  }
+  .toast {
+    background: #14231d; color: #fff; padding: 0.75rem 1.2rem; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 500; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    opacity: 0; transform: translateY(12px); transition: opacity 0.25s, transform 0.25s;
+    max-width: 420px; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-error { background: #7f1d1d; }
+
+  /* =========================================================
+     CARRITO FLOTANTE
+     Burbuja pequeña, siempre visible sobre el catálogo. Al tocarla
+     se abre un panel tipo "hoja" con el detalle del pedido, coherente
+     con los colores de marca configurados en el panel.
+     ========================================================= */
+  .cart-fab {
+    position: fixed;
+    top: 1.35rem;
+    left: 1.35rem;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(155deg, var(--color-secondary), var(--color-primary));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    box-shadow: 0 10px 22px -4px rgba(0,0,0,0.35);
+    cursor: grab;
+    z-index: 9997;
+    border: 3px solid white;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cart-fab:hover { transform: scale(1.07); }
+  .cart-fab:active { transform: scale(0.95); }
+  .cart-fab.bounce { animation: cartFabBounce 0.45s ease; }
+  .cart-fab.dragging {
+    cursor: grabbing;
+    transition: none;
+    box-shadow: 0 16px 30px -6px rgba(0,0,0,0.45);
+    transform: scale(1.05);
+  }
+  @keyframes cartFabBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.28) rotate(-6deg); }
+    65% { transform: scale(0.92) rotate(4deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .cart-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: #ef4444;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    min-width: 21px;
+    height: 21px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid white;
+  }
+
+  .cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 15, 12, 0.55);
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 9998;
+  }
+  @media (min-width: 640px) {
+    .cart-overlay { align-items: center; }
+  }
+  .cart-panel {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -12px 32px rgba(0,0,0,0.25);
+  }
+  @media (min-width: 640px) {
+    .cart-panel { border-radius: 18px; max-height: 82vh; margin: 0 1rem; }
+  }
+  .cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.05rem 1.25rem;
+    background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+    color: white;
+    flex-shrink: 0;
+  }
+  .cart-header-title { display: flex; flex-direction: column; }
+  .cart-header h3 { font-family: var(--font-display); font-size: 1.1rem; }
+  .cart-header span.cart-header-sub { font-size: 0.74rem; opacity: 0.85; }
+  .cart-close {
+    background: rgba(255,255,255,0.22);
+    border: none;
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .cart-items {
+    overflow-y: auto;
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    flex-grow: 1;
+  }
+  .cart-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px dashed var(--color-border);
+  }
+  .cart-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .cart-item-info { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; gap: 0.1rem; }
+  .cart-item-info strong { font-size: 0.9rem; word-break: break-word; line-height: 1.3; }
+  .cart-item-price { font-size: 0.78rem; color: var(--color-muted); }
+  .cart-item-qty {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #f1f0ea;
+    border-radius: 8px;
+    padding: 0.2rem;
+    flex-shrink: 0;
+  }
+  .cart-item-qty button {
+    background: white;
+    border: 1px solid var(--color-border);
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--color-secondary);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .cart-item-qty span { min-width: 16px; text-align: center; font-weight: 600; font-size: 0.85rem; }
+  .cart-item-remove {
+    background: none; border: none; cursor: pointer; font-size: 1rem; opacity: 0.55; flex-shrink: 0;
+  }
+  .cart-item-remove:hover { opacity: 1; }
+  .cart-empty-state {
+    text-align: center;
+    color: var(--color-muted);
+    padding: 2.5rem 1.5rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .cart-empty-state .cart-empty-emoji { font-size: 2.2rem; display: block; margin-bottom: 0.6rem; }
+  .cart-summary-block {
+    padding: 0.9rem 1.25rem;
+    border-top: 2px dashed var(--color-border);
+    background: #fbfaf7;
+    flex-shrink: 0;
+  }
+  .cart-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    color: var(--color-muted);
+    padding: 0.18rem 0;
+  }
+  .cart-row.cart-total {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text);
+    padding-top: 0.5rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .cart-delivery-hint { font-size: 0.72rem; color: var(--color-muted); margin-top: -0.15rem; }
+  .btn-cart-checkout {
+    margin: 0.85rem 1.25rem 1.25rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 0.85rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background-color 0.2s;
+  }
+  .btn-cart-checkout:hover { background-color: var(--color-secondary); }
+  .btn-clear-cart {
+    margin: 0 1.25rem 1rem;
+    background: none;
+    border: none;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* =========================================================
+     CAPA PWA — SPLASH SCREEN
+     ========================================================= */
+  #pwa-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    background: linear-gradient(155deg, var(--color-secondary), var(--color-primary));
+    color: #fff;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  #pwa-splash.pwa-splash-hidden {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+  #pwa-splash img {
+    max-width: 120px;
+    max-height: 120px;
+    object-fit: contain;
+    animation: pwaSplashPop 0.7s ease;
+  }
+  #pwa-splash .pwa-splash-name {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    animation: pwaSplashPop 0.7s ease;
+  }
+  #pwa-splash .pwa-splash-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    animation: pwaSplashPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pwaSplashPop {
+    0% { opacity: 0; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pwaSplashPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  /* =========================================================
+     CAPA PWA — BOTÓN INSTALAR + AVISO iOS
+     ========================================================= */
+  #pwa-install-btn {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 9996;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(155deg, var(--color-secondary), var(--color-primary));
+    color: #fff;
+    border: none;
+    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 10px 22px -4px rgba(0,0,0,0.35);
+    animation: pwaFadeInUp 0.4s ease;
+  }
+  @keyframes pwaFadeInUp {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  #pwa-ios-banner {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 9996;
+    display: none;
+    align-items: center;
+    gap: 0.7rem;
+    background: #14231d;
+    color: #fff;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    box-shadow: 0 10px 22px -4px rgba(0,0,0,0.35);
+  }
+  #pwa-ios-banner button {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  /* =========================================================
+     CAPA PWA — INDICADOR SIN CONEXIÓN
+     ========================================================= */
+  #pwa-offline-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9995;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #7f1d1d;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    text-align: center;
+  }
+  #pwa-offline-banner.pwa-online {
+    background: #065f46;
+  }
+
+  /* =========================================================
+     CAPA PWA — AVISO DE ACTUALIZACIÓN
+     ========================================================= */
+  #pwa-update-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%) translateY(120%);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    background: #14231d;
+    color: #fff;
+    padding: 0.85rem 1.1rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+    max-width: 92vw;
+  }
+  #pwa-update-banner.pwa-visible { transform: translateX(-50%) translateY(0); }
+  #pwa-update-banner button {
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+     CAPA PWA — TRANSICIONES SUAVES (no toca la lógica, solo
+     agrega animaciones cuando ciertas clases se activan)
+     ========================================================= */
+  #product-grid.pwa-fade { animation: pwaGridFade 0.28s ease; }
+  @keyframes pwaGridFade {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .cart-panel.pwa-panel-anim { animation: pwaPanelIn 0.32s cubic-bezier(.2,.8,.3,1); }
+  @keyframes pwaPanelIn {
+    0% { opacity: 0; transform: translateY(24px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .admin-section.pwa-panel-anim { animation: pwaAdminIn 0.35s ease; }
+  @keyframes pwaAdminIn {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  body.pwa-app-ready .container,
+  body.pwa-app-ready header {
+    animation: pwaAppReveal 0.7s ease;
+  }
+  @keyframes pwaAppReveal {
+    0% { opacity: 0; transform: scale(0.985); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+</style>
+
+<!-- ===== FIREBASE: motor multi-tienda (Auth + Realtime Database) ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+  <!-- ===== CAPA PWA: no forma parte del catálogo, solo mejora la experiencia ===== -->
+  <div id="pwa-splash" aria-hidden="true">
+    <img id="pwa-splash-logo" src="" alt="" style="display:none;" />
+    <div class="pwa-splash-name" id="pwa-splash-name">Catálogo Digital</div>
+    <div class="pwa-splash-dot"></div>
+  </div>
+
+  <div id="pwa-offline-banner">📡 Sin conexión — viendo datos guardados</div>
+
+  <button id="pwa-install-btn">📲 Instalar aplicación</button>
+
+  <div id="pwa-ios-banner">
+    <span>📲 Para instalar: toca <strong>Compartir</strong> y luego <strong>“Agregar a pantalla de inicio”</strong>.</span>
+    <button id="pwa-ios-banner-close" aria-label="Cerrar">✕</button>
+  </div>
+
+  <div id="pwa-update-banner">
+    <span>Hay una nueva versión disponible.</span>
+    <button id="pwa-update-btn">Actualizar</button>
+  </div>
+
+  <!-- ENCABEZADO — 7 toques rápidos abren el acceso de administrador -->
+  <header id="secret-header">
+    <span class="header-eyebrow" id="header-eyebrow">Pedidos directos por WhatsApp</span>
+    <img id="shop-logo" src="" alt="Logo" class="brand-logo" />
+    <h1 id="shop-name">Nombre de la Tienda</h1>
+    <p class="slogan" id="shop-slogan">Los mejores productos al mejor precio</p>
+  </header>
+
+  <div class="container">
+    <div class="controls">
+      <input type="text" id="search-input" class="search-input" placeholder="Buscar producto..." />
+      <div class="categories" id="categories-container"></div>
+    </div>
+
+    <div class="product-grid" id="product-grid"></div>
+
+    <!-- PANEL DE ADMINISTRACIÓN -->
+    <div class="admin-section" id="admin-panel">
+      <div class="admin-header">
+        <h2 class="admin-title">⚙️ Panel de Control</h2>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-close-admin" onclick="closeAdminPanel()">Cerrar Panel</button>
+          <button class="btn-close-admin" style="background:rgba(220,38,38,0.15); color:#dc2626;" onclick="logoutAdmin()">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+
+        <!-- 0. SOLO SÚPER-ADMIN: crear tienda nueva -->
+        <div class="admin-box" id="superadmin-box" style="display:none; border:2px solid var(--color-primary);">
+          <h3>➕ Crear Nueva Tienda (solo agencia)</h3>
+          <p class="box-hint">Da de alta un negocio nuevo sin tocar Firebase a mano. El enlace se genera solo.</p>
+          <div class="form-group">
+            <label>Identificador de la tienda (va en el enlace)</label>
+            <input type="text" id="new-store-id" class="admin-input" placeholder="Ej: pizzeria-don-jose" />
+          </div>
+          <div class="form-group">
+            <label>Nombre del negocio</label>
+            <input type="text" id="new-store-name" class="admin-input" placeholder="Ej: Pizzería Don José" />
+          </div>
+          <div class="form-group">
+            <label>WhatsApp para pedidos</label>
+            <input type="text" id="new-store-whatsapp" class="admin-input" placeholder="50588888888" />
+          </div>
+          <div class="form-group">
+            <label>UID del dueño (opcional — déjalo vacío si aún no tiene cuenta)</label>
+            <input type="text" id="new-store-owner-uid" class="admin-input" placeholder="Se lo asignas después si lo dejas vacío" />
+          </div>
+          <button class="btn-submit" onclick="createNewStore()">Crear Tienda</button>
+          <p id="new-store-result" style="margin-top:0.8rem; font-size:0.85rem; word-break:break-all;"></p>
+        </div>
+
+        <!-- 1. IDENTIDAD Y COLORES -->
+        <div class="admin-box">
+          <h3>1. Identidad, Colores y Acceso</h3>
+          <div class="form-group">
+            <label>Nombre del Negocio</label>
+            <input type="text" id="cfg-name" class="admin-input" />
+          </div>
+          <div class="form-group">
+            <label>Eslogan / Subtítulo</label>
+            <input type="text" id="cfg-slogan" class="admin-input" />
+          </div>
+          <div class="form-group">
+            <label>Etiqueta superior (eyebrow)</label>
+            <input type="text" id="cfg-eyebrow" class="admin-input" placeholder="Ej: Pedidos directos por WhatsApp" />
+          </div>
+          <div class="form-group">
+            <label>Enlace del Logo (Drive o Web)</label>
+            <input type="text" id="cfg-logo" class="admin-input" />
+          </div>
+          <div class="form-group">
+            <label>WhatsApp para pedidos (con código de país)</label>
+            <input type="text" id="cfg-phone" class="admin-input" placeholder="50588888888" />
+          </div>
+          <div class="form-group">
+            <label>Costo de Delivery (opcional)</label>
+            <input type="text" id="cfg-delivery-price" class="admin-input" placeholder="Ej: C$ 50 — déjalo vacío si se confirma por WhatsApp" />
+          </div>
+          <div class="form-group">
+            <label>Paletas Profesionales (1 clic para aplicar)</label>
+            <div class="palette-grid" id="palette-grid">
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#059669','#065f46','#0f2318','Esmeralda Negocio', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#059669 0 50%, #065f46 50% 100%);"></span>
+                <span class="palette-label">Esmeralda Negocio</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#2563eb','#1e3a8a','#0f172a','Azul Corporativo', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#2563eb 0 50%, #1e3a8a 50% 100%);"></span>
+                <span class="palette-label">Azul Corporativo</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#9f1239','#6d0f2b','#1f0a0f','Vino Elegante', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#9f1239 0 50%, #6d0f2b 50% 100%);"></span>
+                <span class="palette-label">Vino Elegante</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#b8860b','#1a1a1a','#000000','Dorado y Negro', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#b8860b 0 50%, #1a1a1a 50% 100%);"></span>
+                <span class="palette-label">Dorado y Negro</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#0d9488','#115e59','#0f2b28','Turquesa Fresco', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#0d9488 0 50%, #115e59 50% 100%);"></span>
+                <span class="palette-label">Turquesa Fresco</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#7c3aed','#5b21b6','#1e1033','Morado Moderno', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#7c3aed 0 50%, #5b21b6 50% 100%);"></span>
+                <span class="palette-label">Morado Moderno</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#db2777','#9d174d','#2a0f1a','Rosa Boutique', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#db2777 0 50%, #9d174d 50% 100%);"></span>
+                <span class="palette-label">Rosa Boutique</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#ea580c','#9a3412','#241008','Naranja Energético', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#ea580c 0 50%, #9a3412 50% 100%);"></span>
+                <span class="palette-label">Naranja Energético</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#4b5563','#1f2937','#111827','Gris Minimalista', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#4b5563 0 50%, #1f2937 50% 100%);"></span>
+                <span class="palette-label">Gris Minimalista</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#15803d','#14532d','#0a1f10','Verde Bosque', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#15803d 0 50%, #14532d 50% 100%);"></span>
+                <span class="palette-label">Verde Bosque</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#fb7185','#be123c','#240b12','Coral Tropical', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#fb7185 0 50%, #be123c 50% 100%);"></span>
+                <span class="palette-label">Coral Tropical</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#4f46e5','#3730a3','#14123a','Índigo Tech', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#4f46e5 0 50%, #3730a3 50% 100%);"></span>
+                <span class="palette-label">Índigo Tech</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#92400e','#78350f','#1c0f05','Café Artesanal', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#92400e 0 50%, #78350f 50% 100%);"></span>
+                <span class="palette-label">Café Artesanal</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#0891b2','#155e75','#072a30','Aqua Marino', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#0891b2 0 50%, #155e75 50% 100%);"></span>
+                <span class="palette-label">Aqua Marino</span>
+              </button>
+              <button type="button" class="palette-chip" onclick="applyColorPalette('#c2410c','#7c2d12','#1e0f08','Terracota Cálido', this)">
+                <span class="palette-swatch" style="background:conic-gradient(#c2410c 0 50%, #7c2d12 50% 100%);"></span>
+                <span class="palette-label">Terracota Cálido</span>
+              </button>
+            </div>
+            <p class="box-hint" style="margin-top:-0.2rem;">Elige la paleta que más combine con el logo o el estilo del negocio. También puedes ajustar los colores manualmente abajo.</p>
+          </div>
+          <div class="form-group">
+            <label>Colores de Marca</label>
+            <div class="color-pickers">
+              <div class="color-picker-item"><input type="color" id="cfg-color-primary" /><span>Principal</span></div>
+              <div class="color-picker-item"><input type="color" id="cfg-color-secondary" /><span>Secundario</span></div>
+              <div class="color-picker-item"><input type="color" id="cfg-color-footer" /><span>Pie de página</span></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Tipografía de Marca (según el rubro del negocio)</label>
+            <div class="font-grid" id="font-grid">
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Playfair Display\', serif','\'Lato\', sans-serif','Restaurante Gourmet', this)">
+                <span class="font-chip-preview" style="font-family:'Playfair Display', serif; font-weight:800;">Aa</span>
+                <span class="font-chip-label">Restaurante Gourmet</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Amatic SC\', cursive','\'Nunito\', sans-serif','Cafetería Artesanal', this)">
+                <span class="font-chip-preview" style="font-family:'Amatic SC', cursive; font-weight:700;">Aa</span>
+                <span class="font-chip-label">Cafetería Artesanal</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Poppins\', sans-serif','\'Inter\', sans-serif','Moda y Boutique', this)">
+                <span class="font-chip-preview" style="font-family:'Poppins', sans-serif; font-weight:700;">Aa</span>
+                <span class="font-chip-label">Moda y Boutique</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Oswald\', sans-serif','\'Roboto\', sans-serif','Zapatería Urbana', this)">
+                <span class="font-chip-preview" style="font-family:'Oswald', sans-serif; font-weight:600;">Aa</span>
+                <span class="font-chip-label">Zapatería Urbana</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Montserrat\', sans-serif','\'Roboto\', sans-serif','Tecnología y Electro', this)">
+                <span class="font-chip-preview" style="font-family:'Montserrat', sans-serif; font-weight:700;">Aa</span>
+                <span class="font-chip-label">Tecnología y Electro</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Quicksand\', sans-serif','\'Nunito\', sans-serif','Verdulería Natural', this)">
+                <span class="font-chip-preview" style="font-family:'Quicksand', sans-serif; font-weight:700;">Aa</span>
+                <span class="font-chip-label">Verdulería Natural</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Cormorant Garamond\', serif','\'Karla\', sans-serif','Joyería de Lujo', this)">
+                <span class="font-chip-preview" style="font-family:'Cormorant Garamond', serif; font-weight:700;">Aa</span>
+                <span class="font-chip-label">Joyería de Lujo</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Bebas Neue\', sans-serif','\'Open Sans\', sans-serif','Ferretería Industrial', this)">
+                <span class="font-chip-preview" style="font-family:'Bebas Neue', sans-serif;">Aa</span>
+                <span class="font-chip-label">Ferretería Industrial</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Nunito\', sans-serif','\'Source Sans Pro\', sans-serif','Farmacia y Salud', this)">
+                <span class="font-chip-preview" style="font-family:'Nunito', sans-serif; font-weight:800;">Aa</span>
+                <span class="font-chip-label">Farmacia y Salud</span>
+              </button>
+              <button type="button" class="font-chip" onclick="applyFontPair('\'Dancing Script\', cursive','\'Josefin Sans\', sans-serif','Florería y Regalos', this)">
+                <span class="font-chip-preview" style="font-family:'Dancing Script', cursive; font-weight:700;">Aa</span>
+                <span class="font-chip-label">Florería y Regalos</span>
+              </button>
+            </div>
+            <p class="box-hint" style="margin-top:-0.2rem;">Elige la tipografía pensada para el tipo de negocio. Se aplica al nombre de la tienda y a los títulos del catálogo.</p>
+          </div>
+          <p class="pin-lock-note">El acceso a este panel ahora se protege con tu cuenta (correo y contraseña), no con un PIN. Solo la cuenta registrada como dueña de esta tienda puede guardar cambios.</p>
+          <button class="btn-submit" onclick="saveGeneralConfig()">Guardar Identidad</button>
+        </div>
+
+        <!-- 2. CONTACTO Y REDES SOCIALES -->
+        <div class="admin-box">
+          <h3>2. Contacto, Dirección y Redes</h3>
+          <p class="box-hint">Estos datos se muestran en el pie de página del catálogo. Deja en blanco lo que no apliqué a este negocio.</p>
+          <div class="form-group">
+            <label>Dirección física</label>
+            <input type="text" id="cfg-address" class="admin-input" placeholder="Ej: De la Rotonda El Güegüense, 2c al lago" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Teléfono de contacto</label>
+              <input type="text" id="cfg-contact-phone" class="admin-input" placeholder="Ej: 2255-0000" />
+            </div>
+            <div class="form-group">
+              <label>Horario de atención</label>
+              <input type="text" id="cfg-hours" class="admin-input" placeholder="Ej: Lun-Sáb 8am-6pm" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Correo electrónico</label>
+            <input type="text" id="cfg-email" class="admin-input" placeholder="contacto@negocio.com" />
+          </div>
+          <div class="form-group">
+            <label>Facebook (URL completa)</label>
+            <input type="text" id="cfg-facebook" class="admin-input" placeholder="https://facebook.com/tunegocio" />
+          </div>
+          <div class="form-group">
+            <label>Instagram (URL completa)</label>
+            <input type="text" id="cfg-instagram" class="admin-input" placeholder="https://instagram.com/tunegocio" />
+          </div>
+          <div class="form-group">
+            <label>TikTok (URL completa)</label>
+            <input type="text" id="cfg-tiktok" class="admin-input" placeholder="https://tiktok.com/@tunegocio" />
+          </div>
+          <div class="form-group">
+            <label>Crédito de diseño (opcional)</label>
+            <input type="text" id="cfg-credito" class="admin-input" placeholder="Ej: Sitio creado por Tu Marca" />
+          </div>
+          <button class="btn-submit" onclick="saveGeneralConfig()">Guardar Contacto</button>
+        </div>
+
+        <!-- 3. CATEGORÍAS -->
+        <div class="admin-box">
+          <h3>3. Administrar Categorías</h3>
+          <div class="form-group">
+            <label>Nueva Categoría</label>
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="new-cat-name" class="admin-input" placeholder="Ej: Bebidas" />
+              <button class="btn-submit" onclick="addCategory()">Agregar</button>
+            </div>
+          </div>
+          <label style="font-size:0.82rem; font-weight:600; color:var(--color-muted)">Categorías existentes</label>
+          <div class="admin-list" id="admin-cat-list"></div>
+        </div>
+
+        <!-- 4. FORMULARIO DE PRODUCTO -->
+        <div class="admin-box">
+          <h3 id="form-product-title">4. Agregar Nuevo Producto</h3>
+          <input type="hidden" id="prod-edit-id" value="" />
+          <div class="form-group">
+            <label>Título del Producto</label>
+            <input type="text" id="prod-title" class="admin-input" />
+          </div>
+          <div class="form-group">
+            <label>Descripción Corta</label>
+            <input type="text" id="prod-desc" class="admin-input" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Precio</label>
+              <input type="text" id="prod-price" class="admin-input" placeholder="C$ 450" />
+            </div>
+            <div class="form-group">
+              <label>Categoría</label>
+              <select id="prod-category-select" class="admin-select"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Enlace de Imagen (Drive o Web)</label>
+            <input type="text" id="prod-img" class="admin-input" />
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-submit" style="flex:1" onclick="saveProduct()">Guardar Producto</button>
+            <button class="btn-secondary-action" id="btn-cancel-edit" style="display:none;" onclick="resetProductForm()">Cancelar</button>
+          </div>
+        </div>
+
+        <!-- 5. INVENTARIO -->
+        <div class="admin-box">
+          <h3>5. Inventario de Productos</h3>
+          <div class="admin-list" id="admin-prod-list"></div>
+        </div>
+
+        <!-- 6. PLANTILLA: EXPORTAR / DUPLICAR -->
+        <div class="admin-box">
+          <h3>6. Exportar Plantilla</h3>
+          <p class="box-hint">Cuando termines de configurar este catálogo para un negocio, descarga el código listo para pegar como embed. Para atender a otro negocio, primero descarga este, luego usa "Vaciar plantilla" y empieza de nuevo.</p>
+          <button class="btn-submit" onclick="exportTemplate()">⬇️ Descargar código HTML final</button>
+          <button class="btn-danger-outline" onclick="resetToBlankTemplate()">🗑️ Vaciar plantilla (nuevo negocio)</button>
+        </div>
+
+        <!-- 7. PUBLICAR DIRECTO A GITHUB (capa PWA — no toca la lógica del catálogo) -->
+        <div class="admin-box">
+          <h3>7. Publicar cambios directo a GitHub</h3>
+          <p class="box-hint">Envía el catálogo actualizado directo al repositorio de este negocio, sin descargar ni pegar código a mano. Se necesita un token personal de GitHub (te explico abajo cómo crearlo, es gratis y toma 1 minuto).</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Usuario/organización de GitHub</label>
+              <input type="text" id="gh-owner" class="admin-input" placeholder="Ej: EnglishClubNic" />
+            </div>
+            <div class="form-group">
+              <label>Nombre del repositorio</label>
+              <input type="text" id="gh-repo" class="admin-input" placeholder="Ej: Gissel-Store" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Rama (branch)</label>
+            <input type="text" id="gh-branch" class="admin-input" placeholder="main" value="main" />
+          </div>
+          <div class="form-group">
+            <label>Token personal de GitHub</label>
+            <div style="display:flex; gap:0.5rem;">
+              <input type="password" id="gh-token" class="admin-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;" />
+              <button type="button" class="btn-secondary-action" id="gh-token-toggle" style="white-space:nowrap;">👁️ Mostrar</button>
+            </div>
+          </div>
+          <p class="pin-lock-note">
+            ¿Cómo lo creas? En GitHub: foto de perfil → <strong>Settings</strong> → <strong>Developer settings</strong> →
+            <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.
+            En "Repository access" elige solo este repositorio, y en "Permissions" activa <strong>Contents: Read and write</strong>.
+            Este token se guarda solo en este navegador (nunca sale de tu computadora) — no lo compartas ni lo uses en una compu pública.
+          </p>
+          <button class="btn-submit" id="gh-publish-btn" onclick="publishCatalogToGithub()">🚀 Publicar cambios a GitHub</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA PÚBLICO -->
+  <footer class="shop-footer" id="shop-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4 id="footer-name">Nombre de la Tienda</h4>
+        <div id="footer-address-block"></div>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <div id="footer-contact-block"></div>
+      </div>
+      <div class="footer-col">
+        <h4>Síguenos</h4>
+        <div class="social-links" id="footer-social-block"></div>
+      </div>
+    </div>
+    <div class="footer-bottom" id="footer-bottom"></div>
+  </footer>
+
+  <!-- MODAL DE ACCESO (Firebase Auth: correo + contraseña del dueño) -->
+  <div class="pin-modal-overlay" id="pin-modal">
+    <div class="pin-modal-card">
+      <h3>🔑 Acceso Administrador</h3>
+      <p>Ingresa el correo y la contraseña de tu cuenta para editar esta tienda:</p>
+      <input type="email" id="admin-email-field" class="pin-input" autocomplete="username" placeholder="correo@ejemplo.com" style="text-align:left; letter-spacing:normal; font-size:0.95rem;" />
+      <input type="password" id="admin-password-field" class="pin-input" autocomplete="current-password" placeholder="Contraseña" style="text-align:left; letter-spacing:normal; font-size:0.95rem; margin-top:0.6rem;" />
+      <div class="pin-modal-buttons">
+        <button class="btn-pin btn-pin-cancel" onclick="closePinModal()">Cancelar</button>
+        <button class="btn-pin btn-pin-submit" onclick="verifyPin()">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO: confirmar / pedir texto (reemplaza confirm()/prompt()) -->
+  <div class="app-modal-overlay" id="app-modal">
+    <div class="app-modal-card">
+      <h3 id="app-modal-title">Título</h3>
+      <p id="app-modal-message">Mensaje</p>
+      <input type="text" id="app-modal-input" style="display:none;" />
+      <div class="app-modal-buttons">
+        <button class="btn-pin btn-pin-cancel" id="app-modal-cancel">Cancelar</button>
+        <button class="btn-pin btn-pin-submit" id="app-modal-confirm">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARRITO FLOTANTE -->
+  <div class="cart-fab" id="cart-fab" role="button" aria-label="Ver carrito">
+    🛒
+    <span class="cart-badge" id="cart-badge">0</span>
+  </div>
+
+  <div class="cart-overlay" id="cart-overlay">
+    <div class="cart-panel">
+      <div class="cart-header">
+        <div class="cart-header-title">
+          <h3>🛍️ Tu Pedido</h3>
+          <span class="cart-header-sub">Revisa y envíalo por WhatsApp</span>
+        </div>
+        <button class="cart-close" onclick="closeCart()">✕</button>
+      </div>
+
+      <div class="cart-items" id="cart-items-list"></div>
+
+      <div class="cart-summary-block" id="cart-summary-block" style="display:none;">
+        <div class="cart-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">C$ 0</span>
+        </div>
+        <div class="cart-row">
+          <span>Delivery</span>
+          <span id="cart-delivery">Se confirma por WhatsApp</span>
+        </div>
+        <div class="cart-row cart-total">
+          <span>Total</span>
+          <span id="cart-total">C$ 0</span>
+        </div>
+        <div class="cart-delivery-hint" id="cart-delivery-hint"></div>
+      </div>
+
+      <button class="btn-clear-cart" id="btn-clear-cart" style="display:none;" onclick="clearCart()">Vaciar carrito</button>
+      <button class="btn-cart-checkout" onclick="sendCartToWhatsapp()">📲 Enviar pedido por WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    // =========================================================
+    // ALMACENAMIENTO SEGURO (funciona aunque localStorage esté
+    // bloqueado por el sitio/iframe donde se incruste el catálogo)
+    // =========================================================
+    let storageAvailable = true;
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        storageAvailable = false;
+        return fallback;
+      }
+    }
+    function safeSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        storageAvailable = false;
+      }
+    }
+
+    // =========================================================
+    // FIREBASE — motor multi-tienda desde UN SOLO archivo.
+    // Cada negocio vive en /tiendas/{tiendaId} dentro de Realtime
+    // Database. El enlace propio de cada cliente es:
+    //   https://tu-dominio.com/?tienda=ID-DE-SU-TIENDA
+    // El catálogo (lectura) es público; solo el dueño autenticado
+    // (Firebase Auth, UID guardado como "ownerUid" en su nodo)
+    // puede guardar cambios desde el panel.
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDU2SnwGkVlPx0IiEcmjuvsFXQxoatTrqc",
+      authDomain: "businesson-create.firebaseapp.com",
+      databaseURL: "https://businesson-create-default-rtdb.firebaseio.com",
+      projectId: "businesson-create",
+      storageBucket: "businesson-create.firebasestorage.app",
+      messagingSenderId: "154194492363",
+      appId: "1:154194492363:web:6fdfdaccd30cdb2536144e",
+      measurementId: "G-E8FW3QCW5D"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth();
+    const fbDb = firebase.database();
+
+    const tiendaId = (new URLSearchParams(window.location.search).get('tienda') || '').trim();
+    let currentOwnerUid = null;
+    let isOwnerLoggedIn = false;
+    let isSuperAdmin = false;
+
+    // Tu cuenta de agencia: si el UID logueado está en /superAdmins en la base
+    // de datos, puede entrar y editar CUALQUIER tienda con el mismo login.
+    async function checkSuperAdmin(uid) {
+      try {
+        const snap = await fbDb.ref('superAdmins/' + uid).get();
+        return snap.exists() && snap.val() === true;
+      } catch (e) { return false; }
+    }
+
+    // Pantalla que se muestra si el enlace no trae ?tienda=ID o el ID no existe.
+    function showTiendaNoEncontrada() {
+      document.body.innerHTML = `
+        <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:0.9rem; padding:2rem; text-align:center; font-family:system-ui,-apple-system,sans-serif; background:#f7f6f2;">
+          <div style="font-size:2.6rem;">🛍️</div>
+          <h1 style="font-size:1.35rem; color:#1c1f1d; margin:0;">Catálogo no encontrado</h1>
+          <p style="color:#6b7280; max-width:420px; margin:0; line-height:1.5;">
+            Este enlace no tiene una tienda asociada. Verifica el enlace que te compartieron
+            o contacta a quien te lo envió.
+          </p>
+        </div>`;
+    }
+
+    // Escucha en tiempo real los datos de esta tienda y actualiza la vista
+    // pública (y el panel admin si está abierto) cada vez que cambien.
+    function loadStoreFromFirebase() {
+      fbDb.ref('tiendas/' + tiendaId).on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          // Tienda todavía sin datos guardados (recién creada): se queda
+          // con los valores por defecto/plantilla hasta que el dueño guarde algo.
+          currentOwnerUid = null;
+          return;
+        }
+        currentOwnerUid = data.ownerUid || null;
+        shopConfig = Object.assign({}, defaultShopConfig, data.config || {});
+        categories = data.categorias || [];
+        products = data.productos || [];
+
+        saveDataToStorage(true); // solo refresca la copia local (caché), no reescribe la nube
+        applyShopConfig();
+        renderCategories();
+        renderProducts();
+        if (document.getElementById('admin-panel').style.display === 'block') {
+          renderAdminCategoryList();
+          renderAdminProductList();
+        }
+      }, (err) => {
+        console.error(err);
+        showToast('No se pudo conectar con la base de datos. Revisa tu conexión.', 'error');
+      });
+    }
+
+    // Restaura la sesión del dueño si ya había iniciado sesión antes en este
+    // navegador (Firebase Auth recuerda la sesión entre visitas).
+    fbAuth.onAuthStateChanged(async (user) => {
+      if (!user || !tiendaId) return;
+      try {
+        if (await checkSuperAdmin(user.uid)) {
+          isSuperAdmin = true;
+          isOwnerLoggedIn = true;
+          return;
+        }
+        const snap = await fbDb.ref('tiendas/' + tiendaId + '/ownerUid').get();
+        const ownerUid = snap.exists() ? snap.val() : null;
+        if (!ownerUid || ownerUid === user.uid) {
+          currentOwnerUid = ownerUid || user.uid;
+          isOwnerLoggedIn = true;
+        }
+      } catch (e) { /* sin conexión: se pedirá login manual al abrir el panel */ }
+    });
+
+    function mapFirebaseAuthError(err) {
+      const code = err && err.code;
+      if (code === 'auth/invalid-email') return 'Correo inválido.';
+      if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') return 'Correo o contraseña incorrectos.';
+      if (code === 'auth/wrong-password') return 'Contraseña incorrecta.';
+      if (code === 'auth/too-many-requests') return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+      return 'No se pudo iniciar sesión: ' + (err && err.message ? err.message : 'error desconocido');
+    }
+
+    async function logoutAdmin() {
+      await fbAuth.signOut();
+      isOwnerLoggedIn = false;
+      isSuperAdmin = false;
+      updateSuperAdminUI();
+      closeAdminPanel();
+      showToast('Sesión cerrada.');
+    }
+
+    // Muestra/oculta el bloque "Crear Nueva Tienda" según el login actual.
+    function updateSuperAdminUI() {
+      const box = document.getElementById('superadmin-box');
+      if (box) box.style.display = isSuperAdmin ? 'block' : 'none';
+    }
+
+    // Crea el nodo de una tienda nueva en Firebase (solo súper-admin, ya que
+    // las reglas de escritura solo permiten esto a cuentas en /superAdmins).
+    async function createNewStore() {
+      if (!isSuperAdmin) { showToast('Solo la cuenta de agencia puede crear tiendas.', 'error'); return; }
+
+      const rawId = document.getElementById('new-store-id').value.trim().toLowerCase();
+      const slug = rawId.replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/(^-|-$)/g, '');
+      const name = document.getElementById('new-store-name').value.trim();
+      const whatsapp = sanitizePhone(document.getElementById('new-store-whatsapp').value);
+      const ownerUidInput = document.getElementById('new-store-owner-uid').value.trim();
+      const resultBox = document.getElementById('new-store-result');
+
+      if (!slug) { showToast('Escribe un identificador válido (ej: pizzeria-don-jose).', 'error'); return; }
+      if (!name) { showToast('Escribe el nombre del negocio.', 'error'); return; }
+
+      const ref = fbDb.ref('tiendas/' + slug);
+      try {
+        const snap = await ref.get();
+        if (snap.exists()) {
+          showToast('Ya existe una tienda con ese identificador. Elige otro.', 'error');
+          return;
+        }
+
+        const newStoreData = {
+          config: Object.assign({}, defaultShopConfig, {
+            name: name,
+            whatsappNumber: whatsapp || defaultShopConfig.whatsappNumber
+          }),
+          categorias: [],
+          productos: []
+        };
+        if (ownerUidInput) newStoreData.ownerUid = ownerUidInput;
+
+        await ref.set(newStoreData);
+
+        const link = window.location.origin + window.location.pathname + '?tienda=' + slug;
+        resultBox.innerHTML = '✅ Tienda creada. Enlace: <a href="' + link + '" target="_blank">' + link + '</a> '
+          + '<button type="button" class="btn-secondary-action" onclick="navigator.clipboard.writeText(\'' + link + '\'); showToast(\'Enlace copiado.\');">📋 Copiar</button>';
+
+        document.getElementById('new-store-id').value = '';
+        document.getElementById('new-store-name').value = '';
+        document.getElementById('new-store-whatsapp').value = '';
+        document.getElementById('new-store-owner-uid').value = '';
+        showToast('Tienda "' + name + '" creada correctamente.');
+      } catch (err) {
+        showToast('No se pudo crear la tienda: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================
+    // MODAL GENÉRICO (confirmar / pedir texto) — sustituye
+    // confirm()/prompt()/alert() nativos, que muchos sitios que
+    // incrustan este catálogo en un iframe bloquean en silencio.
+    // =========================================================
+    let modalResolve = null;
+    const appModal = document.getElementById('app-modal');
+    const appModalInput = document.getElementById('app-modal-input');
+
+    function showConfirmModal(title, message) {
+      return new Promise(resolve => {
+        modalResolve = resolve;
+        document.getElementById('app-modal-title').textContent = title;
+        document.getElementById('app-modal-message').textContent = message;
+        appModalInput.style.display = 'none';
+        appModal.style.display = 'flex';
+      });
+    }
+
+    function showPromptModal(title, message, defaultValue) {
+      return new Promise(resolve => {
+        modalResolve = resolve;
+        document.getElementById('app-modal-title').textContent = title;
+        document.getElementById('app-modal-message').textContent = message;
+        appModalInput.style.display = 'block';
+        appModalInput.value = defaultValue || '';
+        appModal.style.display = 'flex';
+        setTimeout(() => appModalInput.focus(), 100);
+      });
+    }
+
+    document.getElementById('app-modal-confirm').addEventListener('click', () => {
+      const value = appModalInput.style.display !== 'none' ? appModalInput.value : true;
+      appModal.style.display = 'none';
+      if (modalResolve) modalResolve(value);
+    });
+    document.getElementById('app-modal-cancel').addEventListener('click', () => {
+      appModal.style.display = 'none';
+      if (modalResolve) modalResolve(null);
+    });
+    appModalInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('app-modal-confirm').click();
+    });
+
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (type === 'error' ? ' toast-error' : '');
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================
+    // ACCESO SECRETO AL PANEL (7 toques en el encabezado)
+    // =========================================================
+    let secretClickCount = 0;
+    let secretTimer = null;
+    const headerElement = document.getElementById("secret-header");
+
+    headerElement.addEventListener('pointerdown', () => {
+      secretClickCount++;
+      clearTimeout(secretTimer);
+      if (secretClickCount >= 7) {
+        secretClickCount = 0;
+        if (navigator.vibrate) navigator.vibrate(50);
+        openAdminAccess();
+      } else {
+        secretTimer = setTimeout(() => { secretClickCount = 0; }, 3000);
+      }
+    });
+
+    // Si ya hay sesión activa del dueño (Firebase la recuerda entre visitas),
+    // abre el panel directo. Si no, pide correo y contraseña.
+    function openAdminAccess() {
+      if (isOwnerLoggedIn) {
+        updateSuperAdminUI();
+        const adminPanel = document.getElementById("admin-panel");
+        adminPanel.style.display = "block";
+        adminPanel.scrollIntoView({ behavior: 'smooth' });
+        renderAdminCategoryList();
+        renderAdminProductList();
+      } else {
+        openPinModal();
+      }
+    }
+
+    function openPinModal() {
+      const modal = document.getElementById("pin-modal");
+      document.getElementById("admin-email-field").value = "";
+      document.getElementById("admin-password-field").value = "";
+      modal.style.display = "flex";
+      setTimeout(() => document.getElementById("admin-email-field").focus(), 100);
+    }
+    function closePinModal() { document.getElementById("pin-modal").style.display = "none"; }
+
+    async function verifyPin() {
+      const email = document.getElementById("admin-email-field").value.trim();
+      const password = document.getElementById("admin-password-field").value;
+      if (!email || !password) { showToast("Escribe tu correo y contraseña.", "error"); return; }
+      if (!tiendaId) { showToast("Enlace de tienda no válido.", "error"); return; }
+
+      try {
+        const cred = await fbAuth.signInWithEmailAndPassword(email, password);
+        const uid = cred.user.uid;
+
+        if (await checkSuperAdmin(uid)) {
+          isSuperAdmin = true;
+          isOwnerLoggedIn = true;
+        } else {
+          const snap = await fbDb.ref('tiendas/' + tiendaId + '/ownerUid').get();
+          const ownerUid = snap.exists() ? snap.val() : null;
+
+          if (ownerUid && ownerUid !== uid) {
+            await fbAuth.signOut();
+            showToast("Esta cuenta no tiene permiso sobre esta tienda.", "error");
+            return;
+          }
+
+          // Si la tienda todavía no tiene dueño asignado (primera configuración),
+          // esta cuenta se vuelve la dueña en cuanto guarde el primer cambio.
+          currentOwnerUid = ownerUid || uid;
+          isOwnerLoggedIn = true;
+        }
+
+        closePinModal();
+        updateSuperAdminUI();
+        const adminPanel = document.getElementById("admin-panel");
+        adminPanel.style.display = "block";
+        adminPanel.scrollIntoView({ behavior: 'smooth' });
+        renderAdminCategoryList();
+        renderAdminProductList();
+        showToast("Sesión iniciada. Ya puedes editar tu tienda.");
+      } catch (err) {
+        showToast(mapFirebaseAuthError(err), "error");
+      }
+    }
+    document.getElementById("admin-password-field").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") verifyPin();
+    });
+    function closeAdminPanel() { document.getElementById("admin-panel").style.display = "none"; }
+
+    // =========================================================
+    // CONVERSOR DE DRIVE A IMAGEN DIRECTA
+    // =========================================================
+    function formatDriveUrl(url) {
+      if (!url) return '';
+      if (url.includes("drive.google.com")) {
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return url;
+    }
+    function sanitizePhone(num) { return (num || '').replace(/\D/g, ''); }
+
+    // =========================================================
+    // DATOS POR DEFECTO (esto es lo que "exportTemplate" reescribe)
+    // =========================================================
+    let defaultShopConfig = {
+      name: "Gissel Nica Store",
+      slogan: "Envíos directos y atención por WhatsApp",
+      eyebrow: "Pedidos directos por WhatsApp",
+      logoUrl: "",
+      whatsappNumber: "50588888888",
+      primaryColor: "#059669",
+      secondaryColor: "#065f46",
+      footerColor: "#14231d",
+      deliveryPrice: "",
+      fontDisplay: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      fontBody: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      address: "",
+      contactPhone: "",
+      hours: "",
+      email: "",
+      facebook: "",
+      instagram: "",
+      tiktok: "",
+      credito: ""
+    };
+
+    let defaultCategories = ["Ropa", "Calzado", "Accesorios"];
+
+    let defaultProducts = [
+      {
+        id: 1,
+        title: "Camisa Casual Manga Larga",
+        description: "Talla M y L, color azul marino, tela fresca.",
+        price: "C$ 450",
+        category: "Ropa",
+        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&q=80"
+      },
+      {
+        id: 2,
+        title: "Zapatos Deportivos Running",
+        description: "Disponibles del 38 al 42. Suela antideslizante.",
+        price: "C$ 1,200",
+        category: "Calzado",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80"
+      }
+    ];
+
+    // No forma parte de la lógica del catálogo: es solo un marcador de versión
+    // que la capa PWA usa para saber si hay una publicación más nueva que la
+    // que este dispositivo tiene guardada en su copia local (localStorage).
+    let catalogPublishedVersion = "0";
+
+    let shopConfig = Object.assign({}, defaultShopConfig, safeGet("catalog_shopConfig", defaultShopConfig));
+    let categories = safeGet("catalog_categories", defaultCategories);
+    let products = safeGet("catalog_products", defaultProducts);
+    let selectedCategory = "Todos";
+
+    // skipFirebase=true se usa cuando la función se llama DESDE el listener
+    // de Firebase (loadStoreFromFirebase), solo para refrescar la caché local
+    // sin volver a escribir lo que acabamos de recibir.
+    function saveDataToStorage(skipFirebase) {
+      safeSet("catalog_shopConfig", shopConfig);
+      safeSet("catalog_categories", categories);
+      safeSet("catalog_products", products);
+
+      if (skipFirebase || !tiendaId) return;
+      if (!isOwnerLoggedIn) return; // solo el dueño autenticado puede escribir en la nube
+
+      const payload = {
+        ownerUid: currentOwnerUid || (fbAuth.currentUser && fbAuth.currentUser.uid),
+        config: shopConfig,
+        categorias: categories,
+        productos: products
+      };
+      fbDb.ref('tiendas/' + tiendaId).set(payload).catch(err => {
+        showToast('No se pudo guardar en la nube: ' + err.message, 'error');
+      });
+    }
+
+    // =========================================================
+    // APLICAR CONFIGURACIÓN (vista pública + campos del panel)
+    // =========================================================
+    function applyShopConfig() {
+      document.getElementById("shop-name").textContent = shopConfig.name;
+      document.getElementById("shop-slogan").textContent = shopConfig.slogan;
+      document.getElementById("header-eyebrow").textContent = shopConfig.eyebrow || "Pedidos directos por WhatsApp";
+      document.getElementById("footer-name").textContent = shopConfig.name;
+
+      const logoImg = document.getElementById("shop-logo");
+      const directLogoUrl = formatDriveUrl(shopConfig.logoUrl);
+      if (directLogoUrl) { logoImg.src = directLogoUrl; logoImg.style.display = "block"; }
+      else { logoImg.style.display = "none"; }
+
+      document.documentElement.style.setProperty('--color-primary', shopConfig.primaryColor);
+      document.documentElement.style.setProperty('--color-secondary', shopConfig.secondaryColor);
+      document.documentElement.style.setProperty('--color-footer', shopConfig.footerColor || "#14231d");
+      document.documentElement.style.setProperty('--font-display', shopConfig.fontDisplay || defaultShopConfig.fontDisplay);
+      document.documentElement.style.setProperty('--font-body', shopConfig.fontBody || defaultShopConfig.fontBody);
+
+      document.getElementById("cfg-name").value = shopConfig.name;
+      document.getElementById("cfg-slogan").value = shopConfig.slogan;
+      document.getElementById("cfg-eyebrow").value = shopConfig.eyebrow || "";
+      document.getElementById("cfg-logo").value = shopConfig.logoUrl;
+      document.getElementById("cfg-phone").value = shopConfig.whatsappNumber;
+      document.getElementById("cfg-delivery-price").value = shopConfig.deliveryPrice || "";
+      document.getElementById("cfg-color-primary").value = shopConfig.primaryColor;
+      document.getElementById("cfg-color-secondary").value = shopConfig.secondaryColor;
+      document.getElementById("cfg-color-footer").value = shopConfig.footerColor || "#14231d";
+
+      document.getElementById("cfg-address").value = shopConfig.address || "";
+      document.getElementById("cfg-contact-phone").value = shopConfig.contactPhone || "";
+      document.getElementById("cfg-hours").value = shopConfig.hours || "";
+      document.getElementById("cfg-email").value = shopConfig.email || "";
+      document.getElementById("cfg-facebook").value = shopConfig.facebook || "";
+      document.getElementById("cfg-instagram").value = shopConfig.instagram || "";
+      document.getElementById("cfg-tiktok").value = shopConfig.tiktok || "";
+      document.getElementById("cfg-credito").value = shopConfig.credito || "";
+
+      renderFooter();
+      markActivePaletteAndFontChips();
+      if (typeof updateCartUI === "function") updateCartUI();
+    }
+
+    // Resalta visualmente la paleta y la tipografía actualmente activas
+    // (por color/fuente guardados), tanto al cargar como tras aplicar una.
+    function markActivePaletteAndFontChips() {
+      document.querySelectorAll('.palette-chip').forEach(chip => {
+        const onclickAttr = chip.getAttribute('onclick') || '';
+        const isActive = onclickAttr.includes(`'${shopConfig.primaryColor}'`) && onclickAttr.includes(`'${shopConfig.secondaryColor}'`);
+        chip.classList.toggle('active', isActive);
+      });
+      document.querySelectorAll('.font-chip').forEach(chip => {
+        const preview = chip.querySelector('.font-chip-preview');
+        const chipFont = preview ? preview.style.fontFamily.replace(/"/g, "'") : '';
+        const currentFont = (shopConfig.fontDisplay || '').split(',')[0].replace(/"/g, "'").trim();
+        chip.classList.toggle('active', chipFont && currentFont && chipFont.startsWith(currentFont));
+      });
+    }
+
+    // Aplica una paleta de color profesional con un solo clic
+    function applyColorPalette(primary, secondary, footer, label, el) {
+      shopConfig.primaryColor = primary;
+      shopConfig.secondaryColor = secondary;
+      shopConfig.footerColor = footer;
+
+      document.getElementById("cfg-color-primary").value = primary;
+      document.getElementById("cfg-color-secondary").value = secondary;
+      document.getElementById("cfg-color-footer").value = footer;
+
+      saveDataToStorage();
+      applyShopConfig();
+      renderProducts();
+
+      if (el) {
+        document.querySelectorAll('.palette-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+      }
+      showToast(`Paleta "${label}" aplicada. 🎨`);
+    }
+
+    // Aplica un par de tipografías (título + cuerpo) pensado para un tipo de negocio
+    function applyFontPair(displayFont, bodyFont, label, el) {
+      shopConfig.fontDisplay = displayFont;
+      shopConfig.fontBody = bodyFont;
+
+      saveDataToStorage();
+      document.documentElement.style.setProperty('--font-display', displayFont);
+      document.documentElement.style.setProperty('--font-body', bodyFont);
+
+      if (el) {
+        document.querySelectorAll('.font-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+      }
+      showToast(`Tipografía "${label}" aplicada. 🔤`);
+    }
+
+    function saveGeneralConfig() {
+      shopConfig.name = document.getElementById("cfg-name").value || shopConfig.name;
+      shopConfig.slogan = document.getElementById("cfg-slogan").value || shopConfig.slogan;
+      shopConfig.eyebrow = document.getElementById("cfg-eyebrow").value;
+      shopConfig.logoUrl = document.getElementById("cfg-logo").value;
+      shopConfig.whatsappNumber = sanitizePhone(document.getElementById("cfg-phone").value) || shopConfig.whatsappNumber;
+      shopConfig.deliveryPrice = document.getElementById("cfg-delivery-price").value.trim();
+      shopConfig.primaryColor = document.getElementById("cfg-color-primary").value;
+      shopConfig.secondaryColor = document.getElementById("cfg-color-secondary").value;
+      shopConfig.footerColor = document.getElementById("cfg-color-footer").value;
+
+      shopConfig.address = document.getElementById("cfg-address").value.trim();
+      shopConfig.contactPhone = document.getElementById("cfg-contact-phone").value.trim();
+      shopConfig.hours = document.getElementById("cfg-hours").value.trim();
+      shopConfig.email = document.getElementById("cfg-email").value.trim();
+      shopConfig.facebook = document.getElementById("cfg-facebook").value.trim();
+      shopConfig.instagram = document.getElementById("cfg-instagram").value.trim();
+      shopConfig.tiktok = document.getElementById("cfg-tiktok").value.trim();
+      shopConfig.credito = document.getElementById("cfg-credito").value.trim();
+
+      saveDataToStorage();
+      applyShopConfig();
+      renderProducts();
+      showToast("Configuración guardada correctamente.");
+    }
+
+    // =========================================================
+    // PIE DE PÁGINA PÚBLICO
+    // =========================================================
+    function renderFooter() {
+      const addressBlock = document.getElementById("footer-address-block");
+      const contactBlock = document.getElementById("footer-contact-block");
+      const socialBlock = document.getElementById("footer-social-block");
+      const bottom = document.getElementById("footer-bottom");
+
+      addressBlock.innerHTML = '';
+      if (shopConfig.address) {
+        addressBlock.innerHTML += `<div class="footer-row"><span class="dot"></span><p>${shopConfig.address}</p></div>`;
+      }
+      if (shopConfig.hours) {
+        addressBlock.innerHTML += `<div class="footer-row"><span class="dot"></span><p>${shopConfig.hours}</p></div>`;
+      }
+      if (!shopConfig.address && !shopConfig.hours) {
+        addressBlock.innerHTML = `<p style="color:#6b8577;">Agrega tu dirección y horario desde el panel.</p>`;
+      }
+
+      contactBlock.innerHTML = '';
+      if (shopConfig.contactPhone) contactBlock.innerHTML += `<a href="tel:${sanitizePhone(shopConfig.contactPhone)}">${shopConfig.contactPhone}</a>`;
+      if (shopConfig.email) contactBlock.innerHTML += `<a href="mailto:${shopConfig.email}">${shopConfig.email}</a>`;
+      if (shopConfig.whatsappNumber) contactBlock.innerHTML += `<a href="https://wa.me/${sanitizePhone(shopConfig.whatsappNumber)}" target="_blank">WhatsApp: +${shopConfig.whatsappNumber}</a>`;
+      if (!shopConfig.contactPhone && !shopConfig.email) contactBlock.innerHTML += `<p style="color:#6b8577;">Agrega un teléfono o correo desde el panel.</p>`;
+
+      socialBlock.innerHTML = '';
+      if (shopConfig.facebook) socialBlock.innerHTML += `<a class="social-pill" href="${shopConfig.facebook}" target="_blank">Facebook</a>`;
+      if (shopConfig.instagram) socialBlock.innerHTML += `<a class="social-pill" href="${shopConfig.instagram}" target="_blank">Instagram</a>`;
+      if (shopConfig.tiktok) socialBlock.innerHTML += `<a class="social-pill" href="${shopConfig.tiktok}" target="_blank">TikTok</a>`;
+      if (!shopConfig.facebook && !shopConfig.instagram && !shopConfig.tiktok) socialBlock.innerHTML = `<p style="color:#6b8577;">Agrega tus redes desde el panel.</p>`;
+
+      bottom.textContent = shopConfig.credito ? shopConfig.credito : `© ${new Date().getFullYear()} ${shopConfig.name}`;
+    }
+
+    // =========================================================
+    // CATEGORÍAS
+    // =========================================================
+    function renderCategories() {
+      const container = document.getElementById("categories-container");
+      const allCats = ["Todos", ...categories];
+      container.innerHTML = allCats.map(cat => `
+        <button class="btn-category ${cat === selectedCategory ? 'active' : ''}" onclick="filterCategory('${cat.replace(/'/g, "\\'")}')">
+          ${cat}
+        </button>
+      `).join('');
+
+      const select = document.getElementById("prod-category-select");
+      select.innerHTML = categories.length
+        ? categories.map(c => `<option value="${c}">${c}</option>`).join('')
+        : `<option value="">Sin categorías — crea una primero</option>`;
+    }
+
+    function filterCategory(category) {
+      selectedCategory = category;
+      renderCategories();
+      renderProducts();
+    }
+
+    function addCategory() {
+      const catInput = document.getElementById("new-cat-name");
+      const newCat = catInput.value.trim();
+      if (!newCat) { showToast("Escribe un nombre de categoría.", "error"); return; }
+      if (categories.includes(newCat)) { showToast("Esa categoría ya existe.", "error"); return; }
+      categories.push(newCat);
+      catInput.value = "";
+      saveDataToStorage();
+      renderCategories();
+      renderAdminCategoryList();
+      showToast(`Categoría "${newCat}" agregada.`);
+    }
+
+    async function editCategory(oldCat) {
+      const updatedCat = await showPromptModal("Editar categoría", `Nuevo nombre para "${oldCat}":`, oldCat);
+      if (updatedCat === null) return;
+      const trimmed = updatedCat.trim();
+      if (!trimmed || trimmed === oldCat) return;
+      const index = categories.indexOf(oldCat);
+      if (index === -1) return;
+      categories[index] = trimmed;
+      products.forEach(p => { if (p.category === oldCat) p.category = trimmed; });
+      if (selectedCategory === oldCat) selectedCategory = trimmed;
+      saveDataToStorage();
+      renderCategories();
+      renderProducts();
+      renderAdminCategoryList();
+      showToast("Categoría actualizada.");
+    }
+
+    async function deleteCategory(catToDelete) {
+      const ok = await showConfirmModal("Eliminar categoría", `¿Eliminar "${catToDelete}"? Los productos de esta categoría no se borrarán, pero quedarán sin categoría asignada.`);
+      if (!ok) return;
+      categories = categories.filter(c => c !== catToDelete);
+      if (selectedCategory === catToDelete) selectedCategory = "Todos";
+      saveDataToStorage();
+      renderCategories();
+      renderProducts();
+      renderAdminCategoryList();
+      showToast("Categoría eliminada.");
+    }
+
+    function renderAdminCategoryList() {
+      const container = document.getElementById("admin-cat-list");
+      if (!categories.length) {
+        container.innerHTML = `<p style="color:var(--color-muted); font-size:0.85rem;">Aún no hay categorías. Agrega la primera arriba.</p>`;
+        return;
+      }
+      container.innerHTML = categories.map(cat => `
+        <div class="admin-item">
+          <span>${cat}</span>
+          <div class="admin-item-actions">
+            <button class="btn-action btn-edit" onclick="editCategory('${cat.replace(/'/g, "\\'")}')">Editar</button>
+            <button class="btn-action btn-delete" onclick="deleteCategory('${cat.replace(/'/g, "\\'")}')">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // PRODUCTOS
+    // =========================================================
+    function saveProduct() {
+      const editId = document.getElementById("prod-edit-id").value;
+      const title = document.getElementById("prod-title").value.trim();
+      const desc = document.getElementById("prod-desc").value.trim();
+      const price = document.getElementById("prod-price").value.trim();
+      const category = document.getElementById("prod-category-select").value;
+      const rawImg = document.getElementById("prod-img").value.trim();
+
+      if (!title || !price) { showToast("El título y el precio son obligatorios.", "error"); return; }
+
+      const imgUrl = formatDriveUrl(rawImg) || "https://via.placeholder.com/300?text=Sin+Imagen";
+
+      if (editId) {
+        const prod = products.find(p => p.id == editId);
+        if (prod) { prod.title = title; prod.description = desc; prod.price = price; prod.category = category; prod.image = imgUrl; }
+      } else {
+        products.push({ id: Date.now(), title, description: desc, price, category, image: imgUrl });
+      }
+
+      saveDataToStorage();
+      resetProductForm();
+      renderProducts();
+      renderAdminProductList();
+      showToast("Producto guardado correctamente.");
+    }
+
+    function editProduct(id) {
+      const prod = products.find(p => p.id == id);
+      if (!prod) return;
+      document.getElementById("prod-edit-id").value = prod.id;
+      document.getElementById("prod-title").value = prod.title;
+      document.getElementById("prod-desc").value = prod.description;
+      document.getElementById("prod-price").value = prod.price;
+      document.getElementById("prod-category-select").value = prod.category;
+      document.getElementById("prod-img").value = prod.image;
+      document.getElementById("form-product-title").textContent = "4. Editar Producto";
+      document.getElementById("btn-cancel-edit").style.display = "inline-block";
+      document.getElementById("form-product-title").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function deleteProduct(id) {
+      const ok = await showConfirmModal("Eliminar producto", "¿Seguro que deseas eliminar este producto? Esta acción no se puede deshacer.");
+      if (!ok) return;
+      products = products.filter(p => p.id != id);
+      saveDataToStorage();
+      renderProducts();
+      renderAdminProductList();
+      showToast("Producto eliminado.");
+    }
+
+    function resetProductForm() {
+      document.getElementById("prod-edit-id").value = "";
+      document.getElementById("prod-title").value = "";
+      document.getElementById("prod-desc").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-img").value = "";
+      document.getElementById("form-product-title").textContent = "4. Agregar Nuevo Producto";
+      document.getElementById("btn-cancel-edit").style.display = "none";
+    }
+
+    function renderAdminProductList() {
+      const container = document.getElementById("admin-prod-list");
+      if (!products.length) {
+        container.innerHTML = `<p style="color:var(--color-muted); font-size:0.85rem;">Aún no hay productos. Agrega el primero en el formulario de la izquierda.</p>`;
+        return;
+      }
+      container.innerHTML = products.map(p => `
+        <div class="admin-item">
+          <div>
+            <strong>${p.title}</strong>
+            <br/><small style="color:var(--color-muted)">${p.price} | ${p.category || "Sin categoría"}</small>
+          </div>
+          <div class="admin-item-actions">
+            <button class="btn-action btn-edit" onclick="editProduct(${p.id})">Editar</button>
+            <button class="btn-action btn-delete" onclick="deleteProduct(${p.id})">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // CARRITO — cuenta productos, calcula totales y arma el
+    // mensaje final que se envía por WhatsApp.
+    // =========================================================
+    let cart = safeGet("catalog_cart", []);
+
+    function saveCartToStorage() { safeSet("catalog_cart", cart); }
+
+    // Extrae el valor numérico de un precio escrito libremente (ej. "C$ 1,200" -> 1200)
+    function parsePriceValue(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d.,]/g, '');
+      if (!cleaned) return 0;
+      const normalized = cleaned.replace(/,/g, '');
+      const val = parseFloat(normalized);
+      return isNaN(val) ? 0 : val;
+    }
+    // Extrae el símbolo/prefijo de moneda de un precio (ej. "C$ 1,200" -> "C$")
+    function getCurrencyPrefix(str) {
+      if (!str) return '';
+      const m = String(str).match(/^[^\d]+/);
+      return m ? m[0].trim() : '';
+    }
+    function formatMoney(prefix, value) {
+      const rounded = Math.round(value * 100) / 100;
+      return `${prefix ? prefix + ' ' : ''}${rounded.toLocaleString('es-NI')}`;
+    }
+
+    function bounceCartFab() {
+      const fab = document.getElementById('cart-fab');
+      fab.classList.remove('bounce');
+      void fab.offsetWidth; // reinicia la animación aunque se agregue rápido varias veces
+      fab.classList.add('bounce');
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p.id == id);
+      if (!prod) return;
+      const existing = cart.find(c => c.id == id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: prod.id, title: prod.title, price: prod.price, qty: 1 });
+      saveCartToStorage();
+      updateCartUI();
+      bounceCartFab();
+      showToast(`"${prod.title}" agregado al carrito 🛒`);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id == id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id != id);
+      saveCartToStorage();
+      updateCartUI();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id != id);
+      saveCartToStorage();
+      updateCartUI();
+      showToast("Producto eliminado del carrito.");
+    }
+
+    async function clearCart() {
+      if (!cart.length) return;
+      const ok = await showConfirmModal("Vaciar carrito", "¿Deseas quitar todos los productos de tu pedido?");
+      if (!ok) return;
+      cart = [];
+      saveCartToStorage();
+      updateCartUI();
+      showToast("Carrito vaciado.");
+    }
+
+    function openCart() {
+      updateCartUI();
+      document.getElementById("cart-overlay").style.display = "flex";
+    }
+    function closeCart() { document.getElementById("cart-overlay").style.display = "none"; }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cart-badge');
+      const totalItems = cart.reduce((sum, c) => sum + c.qty, 0);
+      if (totalItems > 0) { badge.textContent = totalItems; badge.style.display = 'flex'; }
+      else badge.style.display = 'none';
+
+      const listEl = document.getElementById('cart-items-list');
+      const summaryBlock = document.getElementById('cart-summary-block');
+      const clearBtn = document.getElementById('btn-clear-cart');
+
+      if (!cart.length) {
+        listEl.innerHTML = `
+          <div class="cart-empty-state">
+            <span class="cart-empty-emoji">🛍️</span>
+            Tu carrito está vacío.<br/>¡Explora el catálogo y agrega algo que te guste! 😉
+          </div>`;
+        summaryBlock.style.display = 'none';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      clearBtn.style.display = 'block';
+      summaryBlock.style.display = 'block';
+
+      listEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <strong>${item.title}</strong>
+            <span class="cart-item-price">${item.price} c/u</span>
+          </div>
+          <div class="cart-item-qty">
+            <button onclick="changeQty(${item.id}, -1)" aria-label="Quitar uno">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${item.id}, 1)" aria-label="Agregar uno">+</button>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${item.id})" aria-label="Eliminar producto">🗑️</button>
+        </div>
+      `).join('');
+
+      const prefix = getCurrencyPrefix(cart[0].price);
+      const subtotal = cart.reduce((sum, c) => sum + parsePriceValue(c.price) * c.qty, 0);
+      document.getElementById('cart-subtotal').textContent = formatMoney(prefix, subtotal);
+
+      const deliveryEl = document.getElementById('cart-delivery');
+      const deliveryHint = document.getElementById('cart-delivery-hint');
+      let deliveryValue = 0;
+      if (shopConfig.deliveryPrice) {
+        deliveryValue = parsePriceValue(shopConfig.deliveryPrice);
+        deliveryEl.textContent = formatMoney(prefix, deliveryValue);
+        deliveryHint.textContent = '';
+      } else {
+        deliveryEl.textContent = 'Se confirma por WhatsApp';
+        deliveryHint.textContent = 'El costo de envío se define directamente con el negocio.';
+      }
+
+      const total = subtotal + deliveryValue;
+      document.getElementById('cart-total').textContent = formatMoney(prefix, total);
+    }
+
+    function sendCartToWhatsapp() {
+      if (!cart.length) { showToast("Agrega al menos un producto antes de enviar tu pedido.", "error"); return; }
+
+      const prefix = getCurrencyPrefix(cart[0].price);
+      const subtotal = cart.reduce((sum, c) => sum + parsePriceValue(c.price) * c.qty, 0);
+
+      let msg = `¡Hola! 👋 Quiero hacer este pedido:\n\n`;
+      cart.forEach(item => {
+        msg += `▪️ ${item.title} x${item.qty} — ${item.price} c/u\n`;
+      });
+      msg += `\n💰 Subtotal: ${formatMoney(prefix, subtotal)}`;
+
+      if (shopConfig.deliveryPrice) {
+        const deliveryValue = parsePriceValue(shopConfig.deliveryPrice);
+        msg += `\n🛵 Delivery: ${formatMoney(prefix, deliveryValue)}`;
+        msg += `\n✅ Total: ${formatMoney(prefix, subtotal + deliveryValue)}`;
+      } else {
+        msg += `\n🛵 Delivery: a confirmar con ustedes`;
+      }
+
+      msg += `\n\n¿Tienen disponibilidad? ¡Gracias! 😊`;
+
+      const url = `https://wa.me/${sanitizePhone(shopConfig.whatsappNumber)}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    document.getElementById("cart-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "cart-overlay") closeCart();
+    });
+
+    // =========================================================
+    // CARRITO ARRASTRABLE (drag & drop libre por toda la pantalla)
+    // No toca la lógica del carrito: solo decide CUÁNDO llamar a
+    // openCart() (si fue un toque real) vs. cuándo fue un arrastre.
+    // =========================================================
+    (function initCartFabDrag() {
+      const fab = document.getElementById('cart-fab');
+      const DRAG_THRESHOLD = 7; // px — por debajo de esto, se considera un toque, no un arrastre
+      let pointerId = null;
+      let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+      let moved = false;
+
+      function clampPosition(pos) {
+        const margin = 6;
+        const maxLeft = Math.max(margin, window.innerWidth - fab.offsetWidth - margin);
+        const maxTop = Math.max(margin, window.innerHeight - fab.offsetHeight - margin);
+        return {
+          left: Math.min(Math.max(pos.left, margin), maxLeft),
+          top: Math.min(Math.max(pos.top, margin), maxTop)
+        };
+      }
+
+      function applyPosition(pos) {
+        fab.style.left = pos.left + 'px';
+        fab.style.top = pos.top + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+      }
+
+      function loadSavedPosition() {
+        const saved = safeGet('catalog_cartFabPos', null);
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          applyPosition(clampPosition(saved));
+        }
+      }
+
+      function savePosition(pos) {
+        safeSet('catalog_cartFabPos', pos);
+      }
+
+      fab.addEventListener('pointerdown', (e) => {
+        pointerId = e.pointerId;
+        moved = false;
+        const rect = fab.getBoundingClientRect();
+        startLeft = rect.left;
+        startTop = rect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        fab.setPointerCapture(pointerId);
+        fab.classList.add('dragging');
+      });
+
+      fab.addEventListener('pointermove', (e) => {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!moved && (Math.abs(dx) > DRAG_THRESHOLD || Math.abs(dy) > DRAG_THRESHOLD)) {
+          moved = true;
+        }
+        if (moved) {
+          const pos = clampPosition({ left: startLeft + dx, top: startTop + dy });
+          applyPosition(pos);
+        }
+      });
+
+      function endDrag(e) {
+        if (pointerId === null) return;
+        fab.classList.remove('dragging');
+        if (moved) {
+          const rect = fab.getBoundingClientRect();
+          savePosition({ left: rect.left, top: rect.top });
+        }
+        pointerId = null;
+      }
+
+      fab.addEventListener('pointerup', endDrag);
+      fab.addEventListener('pointercancel', endDrag);
+
+      // El clic solo abre el carrito si el gesto fue un toque real, no un arrastre
+      fab.addEventListener('click', () => {
+        if (moved) { moved = false; return; }
+        openCart();
+      });
+
+      // Si la pantalla cambia de tamaño (ej. rotar el celular), reacomoda
+      // el botón para que nunca quede fuera de la vista.
+      window.addEventListener('resize', () => {
+        const rect = fab.getBoundingClientRect();
+        const clamped = clampPosition({ left: rect.left, top: rect.top });
+        applyPosition(clamped);
+        savePosition(clamped);
+      });
+
+      loadSavedPosition();
+    })();
+
+    // =========================================================
+    // RENDERIZADO PÚBLICO
+    // =========================================================
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      const searchTerm = document.getElementById("search-input").value.toLowerCase();
+
+      const filtered = products.filter(p => {
+        const matchesCategory = selectedCategory === "Todos" || p.category === selectedCategory;
+        const matchesSearch = p.title.toLowerCase().includes(searchTerm) || p.description.toLowerCase().includes(searchTerm);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><strong>No hay productos disponibles</strong>Prueba con otra categoría o borra el texto de búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="card">
+          <img src="${p.image}" alt="${p.title}" class="card-img" onerror="this.src='https://via.placeholder.com/300?text=Imagen+No+Disponible'" />
+          <div class="card-body">
+            <h3 class="card-title">${p.title}</h3>
+            <p class="card-desc">${p.description}</p>
+            <div class="card-footer">
+              <span class="price">${p.price}</span>
+              <button class="btn-ws" onclick="addToCart(${p.id})">🛒 Agregar</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // EXPORTAR PLANTILLA (descarga el archivo listo para embed)
+    // =========================================================
+    function exportTemplate() {
+      try {
+        let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+        html = html.replace(
+          /let defaultShopConfig\s*=\s*\{[\s\S]*?\};/,
+          "let defaultShopConfig = " + JSON.stringify(shopConfig, null, 2) + ";"
+        );
+        html = html.replace(
+          /let defaultCategories\s*=\s*\[[\s\S]*?\];/,
+          "let defaultCategories = " + JSON.stringify(categories) + ";"
+        );
+        html = html.replace(
+          /let defaultProducts\s*=\s*\[[\s\S]*?\];/,
+          "let defaultProducts = " + JSON.stringify(products, null, 2) + ";"
+        );
+        // Al exportar, arrancamos siempre desde los valores por defecto (el negocio nuevo
+        // que reciba este archivo aún no tiene nada guardado en su propio localStorage).
+        html = html.replace(
+          /let shopConfig = Object\.assign\(\{\}, defaultShopConfig, safeGet\("catalog_shopConfig", defaultShopConfig\)\);/,
+          "let shopConfig = Object.assign({}, defaultShopConfig, safeGet(\"catalog_shopConfig\", defaultShopConfig));"
+        );
+
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const fileName = (shopConfig.name || "catalogo").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "catalogo";
+        a.href = url;
+        a.download = fileName + ".html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Descarga iniciada. Revisa tu carpeta de descargas.");
+      } catch (err) {
+        showToast("No se pudo generar la descarga en este navegador/vista. Ábrelo fuera de un iframe restringido e inténtalo de nuevo.", "error");
+      }
+    }
+
+    async function resetToBlankTemplate() {
+      const ok = await showConfirmModal(
+        "Vaciar plantilla",
+        "Esto borrará el nombre, colores, productos, categorías y contacto actuales para dejar la plantilla lista para un nuevo negocio. Asegúrate de haber descargado el catálogo actual antes de continuar. ¿Deseas continuar?"
+      );
+      if (!ok) return;
+
+      shopConfig = {
+        name: "Nombre del Negocio",
+        slogan: "Escribe aquí tu eslogan",
+        eyebrow: "Pedidos directos por WhatsApp",
+        logoUrl: "",
+        whatsappNumber: "",
+        primaryColor: "#059669",
+        secondaryColor: "#065f46",
+        footerColor: "#14231d",
+        deliveryPrice: "",
+        fontDisplay: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontBody: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        address: "",
+        contactPhone: "",
+        hours: "",
+        email: "",
+        facebook: "",
+        instagram: "",
+        tiktok: "",
+        credito: ""
+      };
+      categories = [];
+      products = [];
+      selectedCategory = "Todos";
+      cart = [];
+
+      saveDataToStorage();
+      applyShopConfig();
+      renderCategories();
+      renderProducts();
+      renderAdminCategoryList();
+      renderAdminProductList();
+      updateCartUI();
+      showToast("Plantilla vacía. Lista para configurar un nuevo negocio.");
+    }
+
+    // =========================================================
+    // EVENTOS E INICIALIZACIÓN
+    // =========================================================
+    document.getElementById("search-input").addEventListener("input", renderProducts);
+
+    if (!tiendaId) {
+      showTiendaNoEncontrada();
+    } else {
+      // Primero pintamos con la copia local (caché instantánea, sin esperar
+      // la red) y luego Firebase envía los datos reales de esta tienda.
+      applyShopConfig();
+      renderCategories();
+      renderProducts();
+      updateCartUI();
+      loadStoreFromFirebase();
+
+      if (!storageAvailable) {
+        showToast("Este navegador no permite guardar una copia local aquí. Tus cambios igual se guardan en la nube al presionar Guardar.", "error");
+      }
+    }
+  </script>
+
+  <!-- =========================================================
+       CAPA PWA — script separado. NO modifica ni reemplaza
+       ninguna función del catálogo: solo la envuelve (wrapping)
+       o agrega comportamiento nuevo (banners, splash, SW, etc.).
+       ========================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------------------------------------------------------
+      // -1. SINCRONIZAR ENTRE DISPOSITIVOS (arregla el problema de
+      //     "solo se actualiza en mi celular"). Compara la versión
+      //     publicada en este archivo contra la última que este
+      //     dispositivo vio. Si cambió, descarta la copia local
+      //     vieja y toma los datos recién publicados — sin tocar
+      //     el carrito de compras del usuario.
+      // ---------------------------------------------------------
+      function syncPublishedDataAcrossDevices() {
+        try {
+          if (typeof catalogPublishedVersion === 'undefined') return;
+          const seenVersion = safeGet('catalog_seen_version', null);
+          if (seenVersion !== catalogPublishedVersion) {
+            shopConfig = JSON.parse(JSON.stringify(defaultShopConfig));
+            categories = JSON.parse(JSON.stringify(defaultCategories));
+            products = JSON.parse(JSON.stringify(defaultProducts));
+            saveDataToStorage();
+            safeSet('catalog_seen_version', catalogPublishedVersion);
+            applyShopConfig();
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+          }
+        } catch (e) { /* si algo falla, el catálogo sigue mostrando lo que ya tenía */ }
+      }
+      syncPublishedDataAcrossDevices();
+
+      // ---------------------------------------------------------
+      // 0. Detectar tipo de dispositivo (extra: adapta la UI)
+      // ---------------------------------------------------------
+      function detectDeviceClass() {
+        const w = window.innerWidth;
+        const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        let cls = 'pwa-device-desktop';
+        if (isTouch && w < 700) cls = 'pwa-device-mobile';
+        else if (isTouch && w < 1080) cls = 'pwa-device-tablet';
+        document.body.classList.remove('pwa-device-mobile', 'pwa-device-tablet', 'pwa-device-desktop');
+        document.body.classList.add(cls);
+      }
+      detectDeviceClass();
+      window.addEventListener('resize', detectDeviceClass);
+
+      // ---------------------------------------------------------
+      // 1. Splash screen — se oculta 700ms después de que el
+      //    catálogo ya pintó su primer contenido.
+      // ---------------------------------------------------------
+      function initSplash() {
+        const splash = document.getElementById('pwa-splash');
+        const logoImg = document.getElementById('pwa-splash-logo');
+        const nameEl = document.getElementById('pwa-splash-name');
+        try {
+          if (typeof shopConfig !== 'undefined') {
+            nameEl.textContent = shopConfig.name || 'Catálogo Digital';
+            const logoSrc = document.getElementById('shop-logo') ? document.getElementById('shop-logo').src : '';
+            if (logoSrc && document.getElementById('shop-logo').style.display !== 'none') {
+              logoImg.src = logoSrc;
+              logoImg.style.display = 'block';
+            }
+          }
+        } catch (e) { /* no-op: el catálogo sigue funcionando igual */ }
+
+        window.requestAnimationFrame(() => {
+          setTimeout(() => {
+            splash.classList.add('pwa-splash-hidden');
+            document.body.classList.add('pwa-app-ready');
+            setTimeout(() => { splash.style.display = 'none'; }, 700);
+          }, 350);
+        });
+      }
+      if (document.readyState === 'complete' || document.readyState === 'interactive') initSplash();
+      else document.addEventListener('DOMContentLoaded', initSplash);
+
+      // ---------------------------------------------------------
+      // 2. Tema dinámico + manifest dinámico
+      //    (se ejecuta cada vez que el negocio cambia sus colores
+      //    desde el panel, envolviendo applyShopConfig sin tocarla)
+      // ---------------------------------------------------------
+      function updateThemeColorMeta() {
+        try {
+          const meta = document.getElementById('pwa-theme-color');
+          if (meta && typeof shopConfig !== 'undefined') {
+            meta.setAttribute('content', shopConfig.primaryColor || '#059669');
+          }
+          const iosTitle = document.getElementById('pwa-ios-title');
+          if (iosTitle && typeof shopConfig !== 'undefined') {
+            iosTitle.setAttribute('content', (shopConfig.name || 'Catálogo').slice(0, 30));
+          }
+        } catch (e) { /* no-op */ }
+      }
+
+      function updateManifestDynamically() {
+        try {
+          if (typeof shopConfig === 'undefined') return;
+          const baseUrl = new URL('.', window.location.href).href;
+          const manifest = {
+            name: shopConfig.name || 'Catálogo Digital',
+            short_name: (shopConfig.name || 'Catálogo').slice(0, 12),
+            description: shopConfig.slogan || 'Catálogo digital con pedidos por WhatsApp',
+            start_url: baseUrl + 'index.html',
+            scope: baseUrl,
+            id: baseUrl,
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#f7f6f2',
+            theme_color: shopConfig.primaryColor || '#059669',
+            lang: 'es',
+            icons: [72, 96, 128, 144, 152, 192, 384, 512].map((s) => ({
+              src: baseUrl + 'icons/icon-' + s + '.png',
+              sizes: s + 'x' + s,
+              type: 'image/png',
+              purpose: 'any'
+            })).concat([{
+              src: baseUrl + 'icons/icon-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
+            }])
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.getElementById('pwa-manifest-link');
+          const previous = link.getAttribute('data-blob-url');
+          link.setAttribute('href', url);
+          link.setAttribute('data-blob-url', url);
+          if (previous) URL.revokeObjectURL(previous);
+        } catch (e) { /* si falla, el manifest.json estático sigue funcionando */ }
+      }
+
+      if (typeof window.applyShopConfig === 'function') {
+        const originalApplyShopConfig = window.applyShopConfig;
+        window.applyShopConfig = function () {
+          originalApplyShopConfig.apply(this, arguments);
+          updateThemeColorMeta();
+          updateManifestDynamically();
+          initSplashNameOnly();
+        };
+      }
+      function initSplashNameOnly() {
+        try {
+          const nameEl = document.getElementById('pwa-splash-name');
+          if (nameEl && typeof shopConfig !== 'undefined') nameEl.textContent = shopConfig.name || 'Catálogo Digital';
+        } catch (e) { /* no-op */ }
+      }
+      // Aplicar una vez al cargar (shopConfig ya existe porque el script
+      // original corrió primero y llamó a applyShopConfig()).
+      updateThemeColorMeta();
+      updateManifestDynamically();
+
+      // ---------------------------------------------------------
+      // 3. Lazy loading de imágenes (perf) — envuelve renderProducts
+      //    para marcar las imágenes recién creadas como "lazy",
+      //    sin tocar cómo se arma el HTML de las tarjetas.
+      // ---------------------------------------------------------
+      if (typeof window.renderProducts === 'function') {
+        const originalRenderProducts = window.renderProducts;
+        window.renderProducts = function () {
+          originalRenderProducts.apply(this, arguments);
+          document.querySelectorAll('#product-grid img.card-img').forEach((img) => {
+            img.loading = 'lazy';
+            img.decoding = 'async';
+          });
+          const grid = document.getElementById('product-grid');
+          grid.classList.remove('pwa-fade');
+          void grid.offsetWidth;
+          grid.classList.add('pwa-fade');
+        };
+      }
+      const shopLogoEl = document.getElementById('shop-logo');
+      if (shopLogoEl) { shopLogoEl.loading = 'lazy'; shopLogoEl.decoding = 'async'; }
+
+      // ---------------------------------------------------------
+      // 4. Transiciones suaves — envuelven funciones existentes
+      //    solo para añadir una clase de animación temporal.
+      // ---------------------------------------------------------
+      if (typeof window.openCart === 'function') {
+        const originalOpenCart = window.openCart;
+        window.openCart = function () {
+          originalOpenCart.apply(this, arguments);
+          const panel = document.querySelector('.cart-panel');
+          if (panel) {
+            panel.classList.remove('pwa-panel-anim');
+            void panel.offsetWidth;
+            panel.classList.add('pwa-panel-anim');
+          }
+        };
+      }
+
+      const originalVerifyPin = window.verifyPin;
+      if (typeof originalVerifyPin === 'function') {
+        window.verifyPin = function () {
+          originalVerifyPin.apply(this, arguments);
+          const adminPanel = document.getElementById('admin-panel');
+          if (adminPanel && adminPanel.style.display === 'block') {
+            adminPanel.classList.remove('pwa-panel-anim');
+            void adminPanel.offsetWidth;
+            adminPanel.classList.add('pwa-panel-anim');
+          }
+        };
+      }
+
+      // El botón de descarga manual tiene el mismo problema que la
+      // publicación directa: si el panel está abierto al descargar,
+      // el archivo queda "congelado" con el panel visible para todos
+      // los que lo usen. Lo cerramos para la foto y lo restauramos.
+      if (typeof window.exportTemplate === 'function') {
+        const originalExportTemplate = window.exportTemplate;
+        window.exportTemplate = function () {
+          const adminPanel = document.getElementById('admin-panel');
+          const wasOpen = !!(adminPanel && adminPanel.style.display === 'block');
+          if (wasOpen) adminPanel.style.display = 'none';
+          originalExportTemplate.apply(this, arguments);
+          if (wasOpen) adminPanel.style.display = 'block';
+        };
+      }
+
+      // ---------------------------------------------------------
+      // 5. Instalación personalizada (Android/Escritorio)
+      // ---------------------------------------------------------
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('pwa-install-btn');
+
+      function isRunningStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isRunningStandalone()) installBtn.style.display = 'inline-flex';
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        installBtn.style.display = 'none';
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) { /* no-op */ }
+        deferredInstallPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.style.display = 'none';
+        deferredInstallPrompt = null;
+        if (typeof showToast === 'function') showToast('¡Aplicación instalada correctamente! 🎉');
+      });
+
+      if (isRunningStandalone()) installBtn.style.display = 'none';
+
+      // ---------------------------------------------------------
+      // 6. Aviso de instalación para iPhone (iOS no dispara
+      //    beforeinstallprompt, así que mostramos instrucciones).
+      // ---------------------------------------------------------
+      const iosBanner = document.getElementById('pwa-ios-banner');
+      const iosBannerClose = document.getElementById('pwa-ios-banner-close');
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const iosDismissed = safeGet('catalog_pwa_ios_dismissed', false);
+
+      if (isIOS && !isRunningStandalone() && !iosDismissed) {
+        iosBanner.style.display = 'flex';
+      }
+      iosBannerClose.addEventListener('click', () => {
+        iosBanner.style.display = 'none';
+        safeSet('catalog_pwa_ios_dismissed', true);
+      });
+
+      // ---------------------------------------------------------
+      // 7. Indicador de conexión + "sincronización" al volver
+      // ---------------------------------------------------------
+      const offlineBanner = document.getElementById('pwa-offline-banner');
+
+      function refreshOnlineStatus(showTransient) {
+        if (!navigator.onLine) {
+          offlineBanner.textContent = '📡 Sin conexión — viendo datos guardados';
+          offlineBanner.classList.remove('pwa-online');
+          offlineBanner.style.display = 'flex';
+        } else if (showTransient) {
+          offlineBanner.textContent = '✅ Conexión restablecida';
+          offlineBanner.classList.add('pwa-online');
+          offlineBanner.style.display = 'flex';
+          setTimeout(() => { offlineBanner.style.display = 'none'; }, 2500);
+          // "Sincroniza" refrescando la vista con los datos guardados localmente
+          if (typeof renderProducts === 'function') renderProducts();
+          if (typeof updateCartUI === 'function') updateCartUI();
+        } else {
+          offlineBanner.style.display = 'none';
+        }
+      }
+      window.addEventListener('offline', () => refreshOnlineStatus(false));
+      window.addEventListener('online', () => refreshOnlineStatus(true));
+      refreshOnlineStatus(false);
+
+      // ---------------------------------------------------------
+      // 8. Service Worker: registro + aviso de nueva versión
+      // ---------------------------------------------------------
+      const updateBanner = document.getElementById('pwa-update-banner');
+      const updateBtn = document.getElementById('pwa-update-btn');
+      let waitingWorker = null;
+
+      function showUpdateBanner(worker) {
+        waitingWorker = worker;
+        updateBanner.classList.add('pwa-visible');
+      }
+
+      updateBtn.addEventListener('click', () => {
+        if (waitingWorker) waitingWorker.postMessage('SKIP_WAITING');
+        updateBanner.classList.remove('pwa-visible');
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js').then((registration) => {
+            if (registration.waiting) showUpdateBanner(registration.waiting);
+
+            registration.addEventListener('updatefound', () => {
+              const newWorker = registration.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdateBanner(newWorker);
+                }
+              });
+            });
+          }).catch(() => { /* si falla el registro, la app sigue funcionando online */ });
+
+          let refreshedOnce = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshedOnce) return;
+            refreshedOnce = true;
+            window.location.reload();
+          });
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 9. Publicar directo a GitHub (Contents API)
+      //    No toca exportTemplate() original: arma su propio HTML
+      //    con la misma técnica, y en vez de descargarlo, lo sube
+      //    directo al repositorio configurado.
+      // ---------------------------------------------------------
+      function utf8ToBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      function buildCurrentCatalogHtml() {
+        // Antes de "fotografiar" la página para publicarla, cerramos
+        // temporalmente el panel de admin (y cualquier modal abierto),
+        // para que los visitantes nunca vean el sitio publicado con el
+        // panel ya desplegado. Al final lo restauramos para el admin.
+        const adminPanel = document.getElementById('admin-panel');
+        const wasAdminOpen = !!(adminPanel && adminPanel.style.display === 'block');
+        if (wasAdminOpen) adminPanel.style.display = 'none';
+
+        const pinModal = document.getElementById('pin-modal');
+        const wasPinOpen = !!(pinModal && pinModal.style.display === 'flex');
+        if (wasPinOpen) pinModal.style.display = 'none';
+
+        const appModal = document.getElementById('app-modal');
+        const wasAppModalOpen = !!(appModal && appModal.style.display === 'flex');
+        if (wasAppModalOpen) appModal.style.display = 'none';
+
+        const cartOverlay = document.getElementById('cart-overlay');
+        const wasCartOpen = !!(cartOverlay && cartOverlay.style.display === 'flex');
+        if (wasCartOpen) cartOverlay.style.display = 'none';
+
+        let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const newVersion = String(Date.now());
+        html = html.replace(
+          /let catalogPublishedVersion\s*=\s*"[^"]*";/,
+          'let catalogPublishedVersion = "' + newVersion + '";'
+        );
+        html = html.replace(
+          /let defaultShopConfig\s*=\s*\{[\s\S]*?\};/,
+          "let defaultShopConfig = " + JSON.stringify(shopConfig, null, 2) + ";"
+        );
+        html = html.replace(
+          /let defaultCategories\s*=\s*\[[\s\S]*?\];/,
+          "let defaultCategories = " + JSON.stringify(categories) + ";"
+        );
+        html = html.replace(
+          /let defaultProducts\s*=\s*\[[\s\S]*?\];/,
+          "let defaultProducts = " + JSON.stringify(products, null, 2) + ";"
+        );
+
+        // Restaurar la vista del admin, tal como estaba antes de publicar.
+        if (wasAdminOpen) adminPanel.style.display = 'block';
+        if (wasPinOpen) pinModal.style.display = 'flex';
+        if (wasAppModalOpen) appModal.style.display = 'flex';
+        if (wasCartOpen) cartOverlay.style.display = 'flex';
+
+        return html;
+      }
+
+      function loadGithubConfigFields() {
+        const ownerEl = document.getElementById('gh-owner');
+        if (!ownerEl) return; // esta versión del HTML no tiene el bloque (por compatibilidad)
+        const cfg = safeGet('catalog_github_config', {});
+        ownerEl.value = cfg.owner || '';
+        document.getElementById('gh-repo').value = cfg.repo || '';
+        document.getElementById('gh-branch').value = cfg.branch || 'main';
+        const savedToken = safeGet('catalog_github_token', '');
+        if (savedToken) document.getElementById('gh-token').value = savedToken;
+      }
+      loadGithubConfigFields();
+
+      const ghTokenToggle = document.getElementById('gh-token-toggle');
+      if (ghTokenToggle) {
+        ghTokenToggle.addEventListener('click', () => {
+          const tokenInput = document.getElementById('gh-token');
+          const isHidden = tokenInput.type === 'password';
+          tokenInput.type = isHidden ? 'text' : 'password';
+          ghTokenToggle.textContent = isHidden ? '🙈 Ocultar' : '👁️ Mostrar';
+        });
+      }
+
+      // Evita que fetch() se quede esperando para siempre si la red
+      // está lenta o bloqueada — sin esto, el botón podía quedarse
+      // pegado en "Publicando..." indefinidamente.
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs || 15000);
+        try {
+          return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('La conexión con GitHub tardó demasiado (revisa tu internet e inténtalo de nuevo).');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      window.publishCatalogToGithub = async function () {
+        const ownerEl = document.getElementById('gh-owner');
+        if (!ownerEl) return;
+        const owner = ownerEl.value.trim();
+        const repo = document.getElementById('gh-repo').value.trim();
+        const branch = document.getElementById('gh-branch').value.trim() || 'main';
+        const token = document.getElementById('gh-token').value.trim();
+
+        if (!owner || !repo || !token) {
+          showToast('Completa usuario, repositorio y token antes de publicar.', 'error');
+          return;
+        }
+
+        safeSet('catalog_github_config', { owner, repo, branch });
+        safeSet('catalog_github_token', token);
+
+        const btn = document.getElementById('gh-publish-btn');
+        const originalLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Publicando...';
+
+        try {
+          const html = buildCurrentCatalogHtml();
+          const apiBase = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/index.html';
+          const headers = {
+            Authorization: 'Bearer ' + token,
+            Accept: 'application/vnd.github+json'
+          };
+
+          let sha = null;
+          const getRes = await fetchWithTimeout(apiBase + '?ref=' + encodeURIComponent(branch), { headers }, 15000);
+          if (getRes.ok) {
+            const getData = await getRes.json();
+            sha = getData.sha;
+          } else if (getRes.status !== 404) {
+            const errData = await getRes.json().catch(() => ({}));
+            throw new Error('(' + getRes.status + ' al leer) ' + (errData.message || 'Error desconocido'));
+          }
+
+          const body = {
+            message: 'Actualizar catálogo desde el panel de administración',
+            content: utf8ToBase64(html),
+            branch: branch
+          };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetchWithTimeout(apiBase, {
+            method: 'PUT',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+            body: JSON.stringify(body)
+          }, 15000);
+
+          if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            throw new Error('(' + putRes.status + ') ' + (errData.message || 'Error desconocido') + ' — revisa que el token sea válido y tenga permiso de escritura.');
+          }
+
+          showToast('✅ Publicado en GitHub. El sitio se actualizará en 1-2 minutos.');
+        } catch (err) {
+          showToast('No se pudo publicar: ' + (err && err.message ? err.message : 'error desconocido'), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalLabel;
+        }
+      };
+
+      // ---------------------------------------------------------
+      // 10. Atajo del manifest: abrir directo el carrito
+      // ---------------------------------------------------------
+      if (new URLSearchParams(window.location.search).get('action') === 'cart') {
+        window.addEventListener('load', () => {
+          if (typeof openCart === 'function') setTimeout(openCart, 400);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
